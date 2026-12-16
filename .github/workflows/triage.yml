@@ -35,7 +35,7 @@ jobs:
     env:
       HAS_CLAUDE: ${{ secrets.claude_token != '' || secrets.anthropic_api_key != '' }}
     steps:
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Get bot code
@@ -80,7 +80,7 @@ jobs:
           PLAN: ${{ runner.temp }}/plan.json
         run: echo "plan=$([ -f "$PLAN" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
       - if: steps.plan.outputs.plan == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ci-bot-plan-${{ github.run_attempt }}
           path: ${{ runner.temp }}/plan.json
@@ -92,7 +92,7 @@ jobs:
     timeout-minutes: 45
     permissions: {}
     steps:
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Get bot code
@@ -103,7 +103,7 @@ jobs:
           git init -q "$HOME/bot" && cd "$HOME/bot"
           git fetch -q --depth 1 "https://github.com/$BOT_REPO" "$BOT_SHA" && git checkout -q FETCH_HEAD
           echo "PYTHONPATH=$HOME/bot/src" >> "$GITHUB_ENV"
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: ci-bot-plan-${{ github.run_attempt }}
           path: plan
@@ -111,7 +111,7 @@ jobs:
         run: python -m project3.demo.verify prepare --plan plan/plan.json
       - name: Re-run the failed CI step (inside container)
         run: python -m project3.demo.verify run --plan plan/plan.json --out result.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: ci-bot-result-${{ github.run_attempt }}
@@ -126,7 +126,7 @@ jobs:
       pull-requests: write
       issues: write
     steps:
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
       - name: Get bot code
@@ -137,11 +137,11 @@ jobs:
           git init -q "$HOME/bot" && cd "$HOME/bot"
           git fetch -q --depth 1 "https://github.com/$BOT_REPO" "$BOT_SHA" && git checkout -q FETCH_HEAD
           echo "PYTHONPATH=$HOME/bot/src" >> "$GITHUB_ENV"
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: ci-bot-plan-${{ github.run_attempt }}
           path: plan
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         continue-on-error: true
         with:
           name: ci-bot-result-${{ github.run_attempt }}

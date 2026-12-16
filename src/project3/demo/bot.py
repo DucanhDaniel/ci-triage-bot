@@ -42,6 +42,13 @@ BOX = "**Tạo pull request sửa lỗi**"
 BOT = ("[bot]", "dependabot", "github-actions", "renovate")
 MC = 5  # số lần đoán lại (MC Dropout) trên CPU — ít hơn demo (20) để nhanh; tự đặt
 FIX_LEAVES = {"compile", "quality", "license", "doc"}  # loại lỗi bot được mở PR sửa (đề xuất 17/11, người dùng duyệt)
+# 16/12: tên tầng 1 và 2 bằng tiếng Việt cho bình luận (predict.NAMES là bản tiếng Anh của trang demo và prompt cho agent)
+GROUP = {"du_an": "Lỗi ở dự án", "moi_truong": "Lỗi ở môi trường CI", "viet_code": "Sửa code theo thông báo lỗi",
+         "build_local": "Tái hiện lỗi ở máy để sửa", "ci_merge": "Sửa dựa trên kết quả CI",
+         "cau_hinh_ci": "Sửa cấu hình CI", "chay_lai": "Kiểm tra hạ tầng ngoài"}
+# 16/12 (người dùng duyệt): không hiện dòng báo tải thư viện THÀNH CÔNG của Maven / Gradle trong phần căn cứ. Chỉ ẩn khi hiển
+# thị; đầu vào của mô hình và của agent giữ nguyên.
+DOWNLOAD = re.compile(r"^\s*(\[INFO\]\s*)?(Downloaded( from \S+)?:|Download https?://)")
 LANG = {"vi": "Vietnamese", "en": "English"}
 FIX_WORKFLOWS = {"ci-bot-fix.yml", "ci-fix.yml"}  # tên file workflow tạo PR sửa lỗi (ci-fix.yml: fork jsoup)
 
@@ -170,6 +177,16 @@ def file_at(gh, repo: str, path: str, ref: str) -> str | None:
         return None
 
 
+def check_lines(suspects: list | None, read) -> None:
+    """16/12: agent có lúc ghi số dòng vượt quá độ dài file (PR #1 của SchoolManager: dòng 43, file 29 dòng) -> bỏ số dòng,
+    chỉ giữ tên file. Không phát hiện được số dòng sai mà vẫn nằm trong file."""
+    for s in suspects or []:
+        if s.get("line"):
+            text = read(s["path"])
+            if text is not None and not 1 <= s["line"] <= len(text.splitlines()):
+                s["line"] = None
+
+
 def locate(text: str, e: dict) -> dict | None:
     """Thay chuỗi -> thay nguyên các dòng (gợi ý của GitHub thay theo dòng). None nếu old_text không xuất hiện đúng 1 lần."""
     old = e["old_text"]
@@ -277,7 +294,6 @@ def scope_check(edits: list, ans: dict, diff_files) -> tuple:
 def comment(o: dict, r: dict | None, who: tuple, team: dict, edits: list, n_sugg: int, agent_in: str,
             rejected: list = (), plan: dict | None = None, skip: str = "", fix_pr: bool = True) -> str:
     from .catalog import LEAF
-    from .predict import NAMES
     p, mc = o["pred"], o["mc"]
     a = (r or {}).get("answer") or {}
     blob = f"https://github.com/{o['repo']}/blob/{o['head_sha']}/"
@@ -296,7 +312,7 @@ def comment(o: dict, r: dict | None, who: tuple, team: dict, edits: list, n_sugg
                                               "model": (team.get("model") or {}).get("version", "v1")}) + " -->"
     out = [MARK, wf_mark(o.get("workflow") or ""), pred_mark, "## 🔎 Phân tích lỗi CI", f"> **Tóm tắt:** {tldr}",
            "| | |\n|---|---|\n"
-           f"| **Loại lỗi** | {vi} (`{p['leaf']}`) · {NAMES.get(p['l1'], p['l1'])} → {NAMES.get(p['l2'], p['l2'])} |\n"
+           f"| **Loại lỗi** | {vi} (`{p['leaf']}`) · {GROUP.get(p['l1'], p['l1'])} → {GROUP.get(p['l2'], p['l2'])} |\n"
            f"| **Độ tin cậy** | xác suất {p['p_leaf'] or 0:.2f} · {conf} |\n"
            f"| **Người xử lý** | {name} — {who[1]} |\n"
            f"| **Job / bước lỗi** | {', '.join(o['failed_jobs'])} · {o['failed_steps'] or 'không rõ'} |"]
@@ -333,7 +349,7 @@ def comment(o: dict, r: dict | None, who: tuple, team: dict, edits: list, n_sugg
                 for i, s in enumerate(a["suspects"][:5], 1)) + "\n</details>")
     elif r and r.get("error"):
         out.append(f"_Agent chưa chạy được: {r['error'][:300]}_")
-    lines = "\n".join(l["text"][:200] for l in (o.get("cause_lines") or [])[:5])
+    lines = "\n".join(l["text"][:200] for l in (o.get("cause_lines") or [])[:5] if not DOWNLOAD.search(l["text"]))
     if lines:  # không có agent thì đây là căn cứ duy nhất -> mở sẵn
         out.append(f"<details{'' if a else ' open'}><summary>🧾 Dòng log mô hình chọn làm căn cứ</summary>\n\n```\n{lines}\n```\n</details>")
     if agent_in:
@@ -495,6 +511,7 @@ def main() -> None:
     if r:
         print("agent:", {k: v for k, v in r.items() if k != "answer"}, flush=True)
     ans = (r or {}).get("answer") or {}
+    check_lines(ans.get("suspects"), lambda p: file_at(gh, a.repo, p, o["head_sha"]))
     edits = []
     for e in ans.get("edits") or []:
         text = file_at(gh, a.repo, e["path"], o["head_sha"])

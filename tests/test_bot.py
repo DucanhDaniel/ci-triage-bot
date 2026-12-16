@@ -160,6 +160,26 @@ def test_comment_without_agent():
     assert "Lỗi biên dịch" in c and "<details open>" in c and "Claude Code" not in c and "p3-fix" not in c
 
 
+def test_comment_in_vietnamese_without_download_lines():
+    ok = "[INFO] Downloaded from central: https://repo.maven.apache.org/maven2/a.jar (189 kB at 2.8 MB/s)"
+    bad = "[ERROR] Could not transfer artifact a:b:jar:1 from/to central"
+    c = bot.comment(result(cause_lines=[{"text": bad}, {"text": ok}, {"text": "Download https://x/a.jar"}]),
+                    None, (None, ""), {}, [], 0, "")
+    assert "Lỗi ở dự án → Sửa code theo thông báo lỗi" in c and bad in c and "Download" not in c
+
+
+def test_group_names_cover_label_tree():
+    from project3.demo.predict import NAMES
+    assert bot.GROUP.keys() == NAMES.keys()
+
+
+def test_check_lines_drops_impossible_numbers():
+    s = [{"path": "A", "line": 43}, {"path": "A", "line": 2}, {"path": "B", "line": 9}, {"path": "A", "line": None}]
+    bot.check_lines(s, {"A": "x\ny\n"}.get)
+    assert [x["line"] for x in s] == [None, 2, 9, None]
+    bot.check_lines(None, None)
+
+
 def test_comment_fix_box_needs_fix_workflow():
     r = {"answer": {"root_cause": "x.", "suggested_fix": "y", "needs_code_change": True, "suspects": []}}
     show = lambda on: bot.comment(result(), r, (None, ""), {}, [EDIT], 0, "", skip="lý do", fix_pr=on)
