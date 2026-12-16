@@ -106,7 +106,7 @@ EN = {
         "⏳ Re-running step `{step}` on a separate machine without secrets: {what}…",
     "🧪 Không chạy thử bản sửa: {why}.": "🧪 Fix not tested: {why}.",
     "📏 Bản sửa: **{nf} file, {nl} dòng** thêm/xoá — bản sửa càng lớn càng cần xem kỹ.":
-        "📏 Fix size: **files {nf}, lines added or removed {nl}**. The larger the fix, the more carefully you should review it.",
+        "📏 Fix size: **{nf} file(s), {nl} line(s)** added or removed. The larger the fix, the more carefully you should review it.",
     "💡 Đã đặt **{n} gợi ý sửa** trực tiếp trên dòng code của PR — bấm *Apply suggestion* ở tab *Files changed* để áp dụng.":
         "💡 Suggestions posted on the PR's code: **{n}**. Click *Apply suggestion* in the *Files changed* tab to apply.",
     "📄 File nghi ngờ ({n})": "📄 Suspected files ({n})",
