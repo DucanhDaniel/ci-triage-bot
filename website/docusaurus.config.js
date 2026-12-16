@@ -7,8 +7,8 @@ const repo = 'https://github.com/DucanhDaniel/ci-triage-bot';
 /** @type {import('@docusaurus/types').Config} */
 const config = {
   title: 'CI Triage Bot',
-  tagline: 'Đọc log CI bị lỗi và giải thích ngay trong pull request',
-  favicon: 'img/logo.svg',
+  tagline: 'Explains failed CI runs right in the pull request',
+  favicon: 'img/favicon.svg',
   url: 'https://ducanhdaniel.github.io',
   baseUrl: '/ci-triage-bot/',
   organizationName: 'DucanhDaniel',
@@ -16,7 +16,12 @@ const config = {
   trailingSlash: false,
   onBrokenLinks: 'throw',
   onBrokenAnchors: 'throw',
-  i18n: {defaultLocale: 'vi', locales: ['vi']},
+  i18n: {
+    defaultLocale: 'en',
+    locales: ['en', 'vi'],
+    localeConfigs: {en: {label: 'English'}, vi: {label: 'Tiếng Việt'}},
+  },
+  headTags: [{tagName: 'link', attributes: {rel: 'apple-touch-icon', href: '/ci-triage-bot/img/apple-touch-icon.png'}}],
   // file mẫu dùng chung với thư mục examples/: trang web và file người dùng chép luôn giống nhau
   customFields: Object.fromEntries(
     ['ci-bot.yml', 'ci-bot-fix.yml', 'ci-triage.json'].map((f) => [f, fs.readFileSync(new URL(`../examples/${f}`, import.meta.url), 'utf8')]),
@@ -26,7 +31,7 @@ const config = {
       'classic',
       /** @type {import('@docusaurus/preset-classic').Options} */
       ({
-        docs: {sidebarPath: './sidebars.js', editUrl: `${repo}/edit/main/website/`},
+        docs: {sidebarPath: './sidebars.js', editUrl: `${repo}/edit/main/website/`, editLocalizedFiles: true},
         blog: false,
         theme: {customCss: './src/css/custom.css'},
       }),
@@ -41,38 +46,40 @@ const config = {
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
+      image: 'img/social-card.png',
       colorMode: {respectPrefersColorScheme: true},
       docs: {sidebar: {hideable: true}},
       navbar: {
         title: 'CI Triage Bot',
-        logo: {alt: '', src: 'img/logo.svg'},
+        logo: {alt: '', src: 'img/logo.svg', srcDark: 'img/logo-dark.svg'},
         items: [
-          {type: 'docSidebar', sidebarId: 'docs', position: 'left', label: 'Tài liệu'},
-          {to: '/docs/reference/error-types', label: 'Các loại lỗi', position: 'left'},
-          {href: `${repo}/releases`, label: 'Phiên bản', position: 'right'},
+          {type: 'docSidebar', sidebarId: 'docs', position: 'left', label: 'Docs'},
+          {to: '/docs/reference/error-types', label: 'Failure types', position: 'left'},
+          {type: 'localeDropdown', position: 'right'},
+          {href: `${repo}/releases`, label: 'Releases', position: 'right'},
           {href: repo, label: 'GitHub', position: 'right'},
         ],
       },
       footer: {
         links: [
           {
-            title: 'Tài liệu',
+            title: 'Docs',
             items: [
-              {label: 'Cài đặt', to: '/docs/installation'},
-              {label: 'Xử lý sự cố', to: '/docs/troubleshooting'},
-              {label: 'Quyền và an toàn', to: '/docs/security'},
+              {label: 'Installation', to: '/docs/installation'},
+              {label: 'Troubleshooting', to: '/docs/troubleshooting'},
+              {label: 'Permissions and security', to: '/docs/security'},
             ],
           },
           {
-            title: 'Dự án',
+            title: 'Project',
             items: [
-              {label: 'Mã nguồn', href: repo},
-              {label: 'Báo lỗi, góp ý', href: `${repo}/issues`},
-              {label: 'Đề tài nghiên cứu', href: 'https://github.com/DucanhDaniel/Hierachical_Contrastive_Learning_in_CICD_prediction'},
+              {label: 'Source code', href: repo},
+              {label: 'Report an issue', href: `${repo}/issues`},
+              {label: 'Research project', href: 'https://github.com/DucanhDaniel/Hierachical_Contrastive_Learning_in_CICD_prediction'},
             ],
           },
         ],
-        copyright: 'Giấy phép Apache-2.0. © 2026 DucanhDaniel.',
+        copyright: 'Apache-2.0 license. © 2026 DucanhDaniel.',
       },
       prism: {theme: prismThemes.github, darkTheme: prismThemes.vsDark, additionalLanguages: ['bash', 'json', 'yaml']},
     }),

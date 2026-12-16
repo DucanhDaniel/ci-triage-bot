@@ -1,35 +1,36 @@
 ---
-sidebar_label: Cách hoạt động
+sidebar_label: How it works
+hide_table_of_contents: true
 ---
 
 import {Architecture} from '@site/src/components/Diagram';
 
-# Cách hoạt động
+# How it works
 
 <Architecture />
 
-## Từ lúc build lỗi đến lúc có bình luận
+## From a failed build to a comment
 
-1. Workflow build của bạn kết thúc với trạng thái lỗi. GitHub kích hoạt `ci-bot.yml`, file này gọi `triage.yml` trong repo của bot.
-2. Bot tải log của các job lỗi và danh sách file PR đã đổi.
-3. Log được cắt thành nhiều đoạn. Bot giữ lại những đoạn có khả năng chứa lỗi nhất.
-4. Mô hình đọc các đoạn đó, chọn loại lỗi và chấm điểm từng dòng log. Phần này chạy bằng CPU, mất dưới một phút ở các lần thử.
-5. Nếu có token, Claude nhận loại lỗi và các dòng log đã chọn, rồi đọc code để tìm nguyên nhân và đề xuất bản sửa.
-6. Bot kiểm tra phạm vi bản sửa, chọn người xử lý và đăng bình luận.
-7. Nếu có bản sửa hợp lệ, một job riêng [chạy thử](../guide/verify-fix.md) rồi điền kết quả vào bình luận.
+1. Your build workflow fails. GitHub starts `ci-bot.yml`, which calls `triage.yml` in the bot's repository.
+2. The bot downloads the logs of the failed jobs and the list of files changed by the PR.
+3. The log is split into chunks. The bot keeps the ones most likely to contain the error.
+4. The model reads those chunks, chooses a failure type and scores each log line. This runs on a CPU and took less than a minute in our tests.
+5. If there is a token, Claude receives the failure type and the selected log lines, then reads the code to find the root cause and suggest a fix.
+6. The bot checks the scope of the fix, chooses an assignee and posts the comment.
+7. If the fix is valid, a separate job [tests it](../guide/verify-fix.mdx) and adds the result to the comment.
 
-## Mô hình phân loại
+## The classification model
 
-Mô hình được huấn luyện tiếp từ [UniXcoder](https://huggingface.co/microsoft/unixcoder-base), một mô hình ngôn ngữ cho mã nguồn của Microsoft. Nó dùng ba nguồn thông tin:
+The model is fine-tuned from [UniXcoder](https://huggingface.co/microsoft/unixcoder-base), Microsoft's language model for source code. It uses three sources of information:
 
-- **Thay đổi của PR**: những loại file nào đã bị sửa.
-- **Bước bị lỗi**: tên job, tên bước và công cụ đang chạy.
-- **Nội dung log**: các đoạn log quanh chỗ lỗi.
+- **The PR's changes**: what kinds of files were edited.
+- **The failing step**: the job name, the step name and the tool that was running.
+- **The log itself**: the chunks around the error.
 
-Một mô hình thứ hai chọn những dòng log thể hiện nguyên nhân.
+A second model selects the log lines that show the cause.
 
-Bot đi kèm bản mô hình cố định, không học từ log trong repo của bạn. Khi có mô hình mới, nó được phát hành cùng một phiên bản mới của bot. [Vòng học lại](retraining.mdx) đang được thử nghiệm riêng.
+The bot ships with a fixed model and doesn't learn from your repository's logs. A new model comes with a new version of the bot. A [retraining loop](retraining.mdx) is being tested separately.
 
-## Vì sao dùng cả mô hình riêng và Claude
+## Why both a dedicated model and Claude
 
-Mô hình riêng chạy miễn phí trên mọi lần lỗi và không gửi log ra ngoài. Nó cũng rút log dài hàng nghìn dòng thành vài đoạn, nên Claude biết bắt đầu từ đâu.
+The dedicated model is free to run on every failure and doesn't send the log anywhere. It also reduces a log of thousands of lines to a few excerpts, so Claude knows where to start.

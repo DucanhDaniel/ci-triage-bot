@@ -1,35 +1,35 @@
 ---
-sidebar_label: Tìm nguyên nhân bằng Claude
+sidebar_label: Find the root cause with Claude
 ---
 
-# Tìm nguyên nhân bằng Claude
+# Find the root cause with Claude
 
-Khi có token Claude, bot đọc code ở đúng commit bị lỗi, tìm nguyên nhân và đề xuất cách sửa.
+With a Claude token, the bot reads the code at the failing commit, finds the root cause and suggests a fix.
 
-## Bật Claude
+## Turn on Claude
 
-### 1. Lấy token
+### 1. Get a token
 
-Ở máy bạn, cài [Claude Code](https://code.claude.com/docs) rồi chạy:
+On your machine, install [Claude Code](https://code.claude.com/docs) and run:
 
 ```bash
 claude setup-token
 ```
 
-Trình duyệt mở ra để bạn đăng nhập. Sau đó token hiện trong cửa sổ lệnh. Lượt dùng tính vào gói Claude của bạn.
+Your browser opens so you can sign in. The token then appears in the terminal. Usage counts toward your Claude plan.
 
-### 2. Lưu token vào GitHub
+### 2. Save the token in GitHub
 
-Vào **Settings → Secrets and variables → Actions → New repository secret**:
+Go to **Settings → Secrets and variables → Actions → New repository secret**:
 
 - **Name:** `CLAUDE_CODE_OAUTH_TOKEN`
-- **Secret:** token vừa nhận
+- **Secret:** the token you just got
 
-Đừng ghi token vào file trong repo.
+Don't put the token in a file in the repository.
 
-### 3. Khai báo trong workflow
+### 3. Use it in the workflow
 
-Thêm 2 dòng `secrets` vào `ci-bot.yml`, thẳng cột với `uses`:
+Add the two `secrets` lines to `ci-bot.yml`, aligned with `uses`:
 
 ```yaml title=".github/workflows/ci-bot.yml"
 jobs:
@@ -41,43 +41,45 @@ jobs:
     // highlight-end
 ```
 
-Để áp dụng cho một PR đang lỗi, [chạy lại workflow build](../try-it.md#chạy-lại-sau-khi-đổi-cấu-hình).
+To apply this to a PR that is already failing, [re-run the build workflow](../try-it.md#run-again-after-changing-the-configuration).
 
-## Dùng API key
+To get the explanation in English, set [`language`](../configuration/ci-triage-json.mdx) to `en`.
 
-Nếu dùng API key trả theo lượng dùng, lưu key vào một secret rồi truyền qua `anthropic_api_key`:
+## Use an API key instead
+
+If you have a pay-as-you-go API key, save it as a secret and pass it as `anthropic_api_key`:
 
 ```yaml
     secrets:
       anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
 ```
 
-Chỉ khai báo một trong hai.
+Set only one of the two.
 
-## Chi phí
+## Cost
 
-Bot gọi Claude một lần cho mỗi lượt build lỗi của PR. Số token tùy độ lớn của repo và độ khó của lỗi, và được ghi ở cuối bình luận. Ở [ví dụ này](https://github.com/DucanhDaniel/SchoolManager/pull/1#issuecomment-7762214573), một repo nhỏ, Claude dùng khoảng 27.700 token trong 12 giây.
+The bot calls Claude once for each failed build of a PR. The number of tokens depends on the size of the repository and the difficulty of the failure, and is shown at the end of the comment. In [this example](https://github.com/DucanhDaniel/SchoolManager/pull/1#issuecomment-7762214573), a small repository, Claude used about 27,000 tokens in 13 seconds.
 
-Có thể chọn mô hình khác bằng [`claude-model`](../configuration/workflow.md#tham-số).
+You can choose another model with [`claude-model`](../configuration/workflow.md#inputs).
 
-## Claude được làm gì
+## What Claude can do
 
-- Chỉ đọc file, tìm chữ và tìm file. Không chạy lệnh, không ghi file.
-- Không có token GitHub.
-- Bỏ qua cấu hình Claude Code nằm trong PR (`.claude/`, `.mcp.json`).
+- Read files, search text and find files. It can't run commands or write files.
+- It has no GitHub token.
+- Claude Code configuration inside the PR (`.claude/`, `.mcp.json`) is ignored.
 
-Code và đoạn log liên quan được gửi tới Anthropic. Hãy kiểm tra quy định của tổ chức trước khi bật trên repo riêng tư.
+The relevant code and log excerpts are sent to Anthropic. Check your organization's rules before turning this on for a private repository.
 
-## Giới hạn phạm vi bản sửa
+## Limits on the suggested fix
 
-Bot kiểm tra bản sửa bằng quy tắc cố định và bỏ **toàn bộ** nếu có thay đổi:
+The bot checks each fix against fixed rules. It rejects the **whole** fix if any change is:
 
-- nằm ngoài 3 file nghi ngờ hàng đầu và ngoài những file PR đã sửa;
-- nằm trong file workflow, file build (`pom.xml`, `build.gradle`…) hoặc cấu hình lint;
-- nằm trong file test, trừ khi Claude kết luận test đã lỗi thời.
+- outside both the top 3 suspected files and the files changed by the PR;
+- in a workflow file, a build file (`pom.xml`, `build.gradle` and so on) or lint configuration;
+- in a test file, unless Claude concludes that the test is outdated.
 
-Khi bản sửa bị bỏ, bình luận vẫn có nguyên nhân và cách sửa bằng lời, kèm lý do bị bỏ.
+When a fix is rejected, the comment still has the root cause, the fix in words and the reason for the rejection.
 
-## Pull request từ fork
+## Pull requests from forks
 
-Mặc định bot không gọi Claude cho PR từ fork. Người ngoài có thể chèn chỉ dẫn vào code để lừa AI, hoặc dùng hết hạn mức của bạn. Nếu chấp nhận rủi ro, đặt [`agent_on_forks`](../configuration/ci-triage-json.mdx) thành `true`.
+By default the bot doesn't call Claude for PRs from forks. An outsider could hide instructions in the code to trick the AI, or use up your quota. If you accept that risk, set [`agent_on_forks`](../configuration/ci-triage-json.mdx) to `true`.

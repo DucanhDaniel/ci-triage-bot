@@ -1,40 +1,41 @@
 ---
-sidebar_label: Phát triển
+sidebar_label: Development
 ---
 
-# Phát triển
+# Development
 
-Mọi góp ý đều được chào đón qua [issue](https://github.com/DucanhDaniel/ci-triage-bot/issues) và pull request.
+Contributions are welcome through [issues](https://github.com/DucanhDaniel/ci-triage-bot/issues) and pull requests.
 
-## Cấu trúc repo
+## Repository layout
 
-| Thư mục | Nội dung | Sửa ở đâu |
+| Folder | Contents | Where to edit |
 |---|---|---|
-| `.github/workflows/` | `triage.yml` và `fix.yml` là phần repo khác gọi tới | Repo này |
-| `examples/` | File mẫu cho người dùng | Repo này |
-| `scripts/` | Tải mô hình, thử mô hình trước khi phát hành | Repo này |
-| `website/` | Trang tài liệu này | Repo này |
-| `src/`, `configs/`, `bundle/`, `tests/` | Code và cấu hình của bot | [Repo đề tài](https://github.com/DucanhDaniel/Hierachical_Contrastive_Learning_in_CICD_prediction), rồi xuất sang đây |
+| `.github/workflows/` | `triage.yml` and `fix.yml`, called by other repositories | Here |
+| `examples/` | Sample files for users | Here |
+| `scripts/` | Download the model and test it before a release | Here |
+| `website/` | This documentation | Here |
+| `src/`, `configs/`, `bundle/`, `tests/` | The bot's code and configuration | In the [research repository](https://github.com/DucanhDaniel/Hierachical_Contrastive_Learning_in_CICD_prediction), then exported here |
 
-Nếu pull request của bạn sửa `src/`, người bảo trì sẽ đưa thay đổi về repo đề tài để lần xuất sau không ghi đè.
+If your pull request changes `src/`, the maintainer copies the change to the research repository so the next export doesn't overwrite it.
 
-## Chạy test
+## Run the tests
 
-Cần Python 3.12. Test không tải mô hình và không gọi mạng.
+You need Python 3.12. The tests don't download the model or use the network.
 
 ```bash
 pip install -r requirements.txt pytest
 PYTHONPATH=src python -m pytest -q
 ```
 
-## Sửa tài liệu
+## Edit the documentation
 
-Cần Node.js 20 trở lên.
+You need Node.js 20 or later.
 
 ```bash
 cd website
 npm ci
-npm start
+npm start                  # English
+npm start -- --locale vi   # Vietnamese
 ```
 
-Mỗi trang có link **Sửa trang này** ở cuối. Trang web tự cập nhật khi thay đổi vào nhánh `main`.
+English pages are in `website/docs/`. Vietnamese pages are in `website/i18n/vi/docusaurus-plugin-content-docs/current/`, with the same file names. Update both when you change a page. The site is rebuilt when changes reach `main`.

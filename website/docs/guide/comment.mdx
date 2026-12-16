@@ -1,0 +1,55 @@
+---
+sidebar_label: Read the bot's comment
+---
+
+import Shot from '@site/src/components/Shot';
+
+# Read the bot's comment
+
+<Shot name="comment-compile" />
+
+## Summary table
+
+| Row | Meaning |
+|---|---|
+| **Loại lỗi** (failure type) | The type of failure, then its group and how to handle it. See [Failure types](../reference/error-types.md). |
+| **Độ tin cậy** (confidence) | The probability the model gives this type, then a verdict: *đủ tin cậy* (confident) or *chưa đủ tin cậy* (not confident). |
+| **Người xử lý** (assignee) | Who should look at the failure, and why they were chosen. |
+| **Job / bước lỗi** (job / step) | The GitHub Actions job and step that failed. |
+
+### When the bot is not confident
+
+The model makes 5 predictions on the same log. If they are spread over several types, the bot says *chưa đủ tin cậy — nên có người xem lại* (not confident, someone should check). It says the same when the failing step is a PR formality, such as a title or changelog check, because that is not a build failure.
+
+Trust this verdict more than the probability. The model can give a high probability even for a log it has never seen anything like.
+
+### How the bot chooses an assignee
+
+| Failure | Who is chosen, in order of priority |
+|---|---|
+| Project failure | PR author if the PR changed a suspected file → file owner in `CODEOWNERS` → last person to change the file → PR author |
+| Wrong CI configuration | Last person to change the workflow file → the person in [`ci`](../configuration/ci-triage-json.mdx) |
+| External infrastructure | The person in [`infra`](../configuration/ci-triage-json.mdx), with advice to re-run the job |
+
+Suspected files are only available with Claude. Without it, project failures go to the PR author.
+
+The bot only mentions (@) people who have access to the repository. For anyone else it writes the name without notifying them.
+
+## Evidence from the log
+
+<Shot name="log-lines" />
+
+Up to 5 lines, most important first. The bot hides lines that only report a successful download. Absolute paths on the CI machine are replaced with `<ws>`.
+
+## Prompt for an AI agent
+
+This collapsed section holds a description of the failure and the relevant log excerpts. Paste it into Claude Code or another AI tool that has your repository open. It's there even when Claude is off.
+
+## Sections that need Claude
+
+- **Nguyên nhân** (root cause) and **Cách sửa đề xuất** (suggested fix).
+- **Chạy thử bản sửa** (fix test): see [Test the fix](verify-fix.mdx).
+- **File nghi ngờ** (suspected files): up to 5 files, with reasons. The line numbers come from AI and can be off.
+- A suggestion on the line itself, in the *Files changed* tab, with GitHub's *Apply suggestion* button:
+
+<Shot name="suggestion" />

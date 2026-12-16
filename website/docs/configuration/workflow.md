@@ -1,16 +1,16 @@
 ---
-sidebar_label: File workflow
+sidebar_label: Workflow file
 ---
 
-# File workflow
+# Workflow file
 
-Các tùy chọn trong `ci-bot.yml`, dùng khi gọi `triage.yml`.
+Options in `ci-bot.yml`, used when calling `triage.yml`.
 
-## Tham số
+## Inputs
 
-| Tên | Ý nghĩa | Mặc định |
+| Name | Meaning | Default |
 |---|---|---|
-| `claude-model` | Mô hình Claude dùng để tìm nguyên nhân | `claude-opus-5-5` |
+| `claude-model` | Claude model used to find the root cause | `claude-opus-5-5` |
 
 ```yaml
 jobs:
@@ -22,22 +22,22 @@ jobs:
       claude_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
 ```
 
-## Secret
+## Secrets
 
-Cả hai đều không bắt buộc. Chỉ khai báo một.
+Both are optional. Set only one.
 
-| Tên | Ý nghĩa |
+| Name | Meaning |
 |---|---|
-| `claude_token` | Token tạo bằng `claude setup-token` |
-| `anthropic_api_key` | API key trả theo lượng dùng |
+| `claude_token` | Token created with `claude setup-token` |
+| `anthropic_api_key` | Pay-as-you-go API key |
 
-## Quyền
+## Permissions
 
-| Quyền | Dùng để |
+| Permission | Used to |
 |---|---|
-| `actions: read` | Đọc log của lần chạy lỗi |
-| `contents: read` | Đọc code ở commit lỗi |
-| `pull-requests: write` | Bình luận và đặt gợi ý sửa |
-| `issues: write` | Cập nhật bình luận |
+| `actions: read` | Read the log of the failed run |
+| `contents: read` | Read the code at the failing commit |
+| `pull-requests: write` | Comment and add fix suggestions |
+| `issues: write` | Update the comment |
 
-Bỏ bớt một quyền thì GitHub từ chối chạy workflow. Riêng `ci-bot-fix.yml` cần thêm `contents: write` để tạo nhánh.
+If one is missing, GitHub refuses to run the workflow. Only `ci-bot-fix.yml` also needs `contents: write`, to create a branch.

@@ -2,7 +2,11 @@
 sidebar_label: Đọc bình luận của bot
 ---
 
+import Shot from '@site/src/components/Shot';
+
 # Đọc bình luận của bot
+
+<Shot name="comment-compile" />
 
 ## Bảng tóm tắt
 
@@ -33,6 +37,8 @@ Bot chỉ nhắc tên (@) những người có quyền trong repo. Với ngườ
 
 ## Dòng log làm căn cứ
 
+<Shot name="log-lines" />
+
 Tối đa 5 dòng, dòng quan trọng nhất ở đầu. Bot ẩn những dòng chỉ báo tải thư viện thành công. Các đường dẫn tuyệt đối trên máy CI được thay bằng `<ws>`.
 
 ## Prompt cho AI agent
@@ -42,6 +48,8 @@ Phần thu gọn này chứa mô tả lỗi kèm các đoạn log liên quan. B�
 ## Các phần chỉ có khi bật Claude
 
 - **Nguyên nhân** và **Cách sửa đề xuất**.
-- **Chạy thử bản sửa**: xem [Chạy thử bản sửa](verify-fix.md).
-- **Gợi ý sửa** đặt trên dòng code trong tab *Files changed*, với nút *Apply suggestion*.
+- **Chạy thử bản sửa**: xem [Chạy thử bản sửa](verify-fix.mdx).
 - **File nghi ngờ**: tối đa 5 file, kèm lý do. Số dòng do AI đưa ra nên có thể lệch.
+- **Gợi ý sửa** đặt ngay trên dòng code trong tab *Files changed*, với nút *Apply suggestion* của GitHub:
+
+<Shot name="suggestion" />

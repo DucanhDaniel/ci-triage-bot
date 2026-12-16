@@ -1,0 +1,29 @@
+{
+  "link.title.Docs": {
+    "message": "Tài liệu"
+  },
+  "link.title.Project": {
+    "message": "Dự án"
+  },
+  "link.item.label.Installation": {
+    "message": "Cài đặt"
+  },
+  "link.item.label.Troubleshooting": {
+    "message": "Xử lý sự cố"
+  },
+  "link.item.label.Permissions and security": {
+    "message": "Quyền và an toàn"
+  },
+  "link.item.label.Source code": {
+    "message": "Mã nguồn"
+  },
+  "link.item.label.Report an issue": {
+    "message": "Báo lỗi, góp ý"
+  },
+  "link.item.label.Research project": {
+    "message": "Đề tài nghiên cứu"
+  },
+  "copyright": {
+    "message": "Giấy phép Apache-2.0. © 2026 DucanhDaniel."
+  }
+}

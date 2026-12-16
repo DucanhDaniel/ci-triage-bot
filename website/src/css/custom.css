@@ -1,7 +1,5 @@
 @import '@fontsource/be-vietnam-pro/400.css';
-@import '@fontsource/be-vietnam-pro/500.css';
 @import '@fontsource/be-vietnam-pro/600.css';
-@import '@fontsource/be-vietnam-pro/700.css';
 @import '@fontsource/jetbrains-mono/400.css';
 
 :root {
@@ -16,6 +14,8 @@
   --ifm-color-primary-lightest: #147a8d;
   --ifm-code-font-size: 88%;
   --ifm-heading-font-weight: 600;
+  --ifm-font-weight-semibold: 600;
+  --ifm-font-weight-bold: 600;
   --ifm-navbar-shadow: none;
   --ifm-footer-background-color: transparent;
   --card: #fff;
@@ -44,6 +44,7 @@ html[data-theme='dark'] {
   --good: #7ad19a;
   --docusaurus-highlighted-code-line-bg: #22363a;
 }
+code, pre { font-variant-ligatures: none; }
 .navbar { border-bottom: 1px solid var(--line); }
 .footer { border-top: 1px solid var(--line); }
 .markdown h1:first-child { --ifm-h1-font-size: 2.3rem; }

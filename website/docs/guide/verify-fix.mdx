@@ -1,0 +1,44 @@
+---
+sidebar_label: Test the fix
+---
+
+import Shot from '@site/src/components/Shot';
+
+# Test the fix
+
+When Claude suggests a fix, the bot applies it to a copy of the code and re-runs the exact CI step that failed. The result is added to the comment, usually a few minutes after the analysis. This is on whenever [Claude](claude.md) is on.
+
+<Shot name="run-jobs" />
+
+## Results
+
+| Symbol | Meaning |
+|---|---|
+| ✅ chạy qua (passed) | The failing step passes with the fix, and the test files are unchanged. |
+| ❌ chưa qua (still failing) | The step still fails. The comment says whether tests, compilation or something else is the reason. |
+| ⚠️ không kết luận được (inconclusive) | A library could not be downloaded, a tool is missing, or the run took more than 12 minutes. |
+
+A ✅ only means that this step passed. Read the change before you apply it.
+
+### When Claude thinks the test is outdated
+
+The bot runs the edited test twice. It must **pass** on the PR's code and **fail** on the code from before the PR. If it passes both times, it no longer tells the old and new behavior apart, so the bot advises against applying it.
+
+## When the bot doesn't test the fix
+
+The bot only runs when it is sure of the command and the environment. Otherwise the comment says *Không chạy thử bản sửa* (fix not tested) with one of these reasons:
+
+| Reason | Example |
+|---|---|
+| The failing step is not in the workflow file | The step is inside another reusable workflow. |
+| The step is an action, not a command | It has `uses:` instead of `run:`. |
+| The step uses GitHub Actions variables or secrets | The command, directory or environment has `${{ … }}`. |
+| The job doesn't run on Ubuntu | Windows, macOS or self-hosted runners. |
+| The job has its own container or services | It has `container:` or `services:`. |
+| The Java version is set outside the workflow file | It uses `java-version-file`, so the bot can't tell the version. |
+| Several jobs failed with different commands or Java versions | It's unclear which one to re-run. |
+| The repository is private | The test job has no token, so it can't download the code. |
+
+## Environment
+
+The bot uses the Docker image `maven:3.9-eclipse-temurin-<Java version>`. Gradle repositories need the Gradle Wrapper (`./gradlew`). This job has no secrets and no access to your repository. See [Permissions and security](../security.md).

@@ -1,0 +1,17 @@
+{
+  "title": {
+    "message": "CI Triage Bot"
+  },
+  "item.label.Docs": {
+    "message": "Tài liệu"
+  },
+  "item.label.Failure types": {
+    "message": "Các loại lỗi"
+  },
+  "item.label.Releases": {
+    "message": "Phiên bản"
+  },
+  "item.label.GitHub": {
+    "message": "GitHub"
+  }
+}

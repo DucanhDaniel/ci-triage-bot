@@ -1,47 +1,47 @@
 ---
-sidebar_label: Cài đặt
+sidebar_label: Installation
 ---
 
 import Example from '@site/src/components/Example';
 
-# Cài đặt
+# Installation
 
-Bạn cần quyền ghi vào nhánh mặc định của repo. Không cần máy chủ, secret hay chỉnh Settings.
+You need write access to the repository's default branch. You don't need a server, a secret or any change in Settings.
 
-## 1. Thêm file workflow
+## 1. Add the workflow file
 
-Tạo file `.github/workflows/ci-bot.yml` trên **nhánh mặc định**:
+Create `.github/workflows/ci-bot.yml` on the **default branch**:
 
 <Example file="ci-bot.yml" path=".github/workflows/ci-bot.yml" />
 
-## 2. Sửa tên workflow
+## 2. Set the workflow name
 
-Đổi `Build` thành đúng tên ở dòng `name:` trong file workflow build của bạn. Có nhiều workflow thì liệt kê hết:
+Replace `Build` with the exact `name:` of your build workflow. If you have several workflows, list them all:
 
 ```yaml
 workflows: [Build, Lint, Integration tests]
 ```
 
-Tên phải khớp từng ký tự. Nếu file build không có dòng `name:`, hãy thêm vào.
+The names must match exactly. If your build file has no `name:` line, add one.
 
-## 3. Commit và push
+## 3. Commit and push
 
-Từ lần tiếp theo CI của một PR bị lỗi, bot sẽ bình luận sau vài phút. Bạn có thể [thử ngay bằng một PR lỗi cố ý](try-it.md).
+The next time CI fails on a PR, the bot comments within a few minutes. You can [try it now with a PR that fails on purpose](try-it.md).
 
-:::note Repo thuộc tổ chức
-Nếu tổ chức giới hạn workflow bên ngoài, quản trị viên cần cho phép `DucanhDaniel/ci-triage-bot` trong **Settings → Actions → General**.
+:::note Repositories in an organization
+If your organization restricts external workflows, an admin must allow `DucanhDaniel/ci-triage-bot` in **Settings → Actions → General**.
 :::
 
-## Chọn phiên bản
+## Choose a version
 
-| Cách ghi | Ý nghĩa |
+| Reference | Meaning |
 |---|---|
-| `@v1` | Tự nhận các bản cập nhật 1.x. Phù hợp với đa số repo. |
-| `@v1.0.0` | Cố định một bản. |
-| `@<mã commit đầy đủ>` | Cố định tuyệt đối, vì tag có thể bị chuyển sang commit khác. |
+| `@v1` | Gets 1.x updates automatically. Right for most repositories. |
+| `@v1.0.0` | Stays on one version. |
+| `@<full commit SHA>` | Never changes. A tag can be moved to another commit, a SHA can't. |
 
-Xem các thay đổi ở [trang phiên bản](https://github.com/DucanhDaniel/ci-triage-bot/releases).
+See what changed on the [releases page](https://github.com/DucanhDaniel/ci-triage-bot/releases).
 
-## Gỡ bot
+## Uninstall
 
-Xóa `.github/workflows/ci-bot.yml`. Nếu đã dùng các tính năng thêm, xóa cả `ci-bot-fix.yml`, `.github/ci-triage.json` và secret `CLAUDE_CODE_OAUTH_TOKEN`.
+Delete `.github/workflows/ci-bot.yml`. If you used the optional features, also delete `ci-bot-fix.yml`, `.github/ci-triage.json` and the `CLAUDE_CODE_OAUTH_TOKEN` secret.

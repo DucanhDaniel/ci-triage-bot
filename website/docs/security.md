@@ -1,40 +1,40 @@
 ---
-sidebar_label: Quyền và an toàn
+sidebar_label: Permissions and security
 ---
 
-# Quyền và an toàn
+# Permissions and security
 
-Bot đọc code do người khác viết, nên được thiết kế để code trong PR không bao giờ chạm tới token của bạn.
+The bot reads code written by other people. It is designed so that code in a PR never gets near your tokens.
 
-## Ba job tách biệt
+## Three separate jobs
 
-| Job | Việc | Secret | Chạy code của PR |
+| Job | What it does | Secrets | Runs the PR's code |
 |---|---|---|---|
-| **triage** | Đọc log, phân loại, gọi Claude, bình luận | Có | Không |
-| **verify** | Chạy thử bản sửa trong container Docker | Không, và không có quyền nào | Có |
-| **report** | Điền kết quả chạy thử vào bình luận | Chỉ token bình luận của GitHub | Không |
+| **triage** | Reads the log, classifies, calls Claude, comments | Yes | No |
+| **verify** | Tests the fix in a Docker container | None, and no permissions | Yes |
+| **report** | Adds the test result to the comment | Only GitHub's token for commenting | No |
 
-Mức mặc định chỉ dùng job đầu tiên.
+Without Claude, only the first job runs.
 
-## Dữ liệu đi đâu
+## Where your data goes
 
-- **Phân loại lỗi** chạy trên máy của GitHub Actions. Log không được gửi tới máy chủ nào của bot.
-- **Khi bật Claude**, code và đoạn log liên quan được gửi tới Anthropic.
-- Bot tải mô hình từ [GitHub Releases](https://github.com/DucanhDaniel/ci-triage-bot/releases) và Hugging Face. File mô hình của bot được kiểm tra mã sha256 trước khi dùng.
+- **Classification** runs on GitHub Actions machines. Your log isn't sent to any server of ours.
+- **With Claude on**, the relevant code and log excerpts are sent to Anthropic.
+- The bot downloads its models from [GitHub Releases](https://github.com/DucanhDaniel/ci-triage-bot/releases) and Hugging Face. It checks the SHA-256 of its own model files before using them.
 
-## Chống lạm dụng
+## Protection against misuse
 
-- PR từ fork không được gọi Claude theo mặc định.
-- Claude chỉ có công cụ đọc và tìm kiếm. Cấu hình Claude Code trong PR bị xóa trước khi chạy, vì có thể chứa lệnh tự động.
-- Bản sửa không được đụng tới file workflow, file build và cấu hình lint.
-- Mọi thay đổi đều chờ người bấm. Bot không tự merge hay push vào nhánh của bạn.
+- PRs from forks can't call Claude by default.
+- Claude only has tools for reading and searching. Claude Code configuration in the PR is deleted first, because it could contain commands that run automatically.
+- A fix can't touch workflow files, build files or lint configuration.
+- Every change waits for a person to click. The bot never merges or pushes to your branch.
 
-Danh sách quyền cụ thể nằm ở trang [File workflow](configuration/workflow.md#quyền).
+The exact permissions are listed in [Workflow file](configuration/workflow.md#permissions).
 
-## Cố định phiên bản
+## Pin a version
 
-Tag `@v1` được chuyển sang bản mới mỗi lần phát hành. Nếu quy định của bạn yêu cầu, hãy ghi mã commit đầy đủ thay cho tag.
+The `@v1` tag moves with each release. If your policy requires it, use a full commit SHA instead.
 
-## Báo lỗ hổng
+## Report a vulnerability
 
-Đừng mô tả lỗ hổng trong issue công khai. Hãy mở một issue chỉ ghi rằng bạn cần báo lỗi bảo mật, người bảo trì sẽ liên hệ để trao đổi riêng.
+Don't describe a vulnerability in a public issue. Open an issue that only says you have a security report, and the maintainer will arrange a private conversation.

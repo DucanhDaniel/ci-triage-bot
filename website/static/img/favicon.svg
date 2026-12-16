@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>CI Triage Bot</title>
+  <style>.b{fill:#0f5d6b}.h{fill:#e5484d}@media(prefers-color-scheme:dark){.b{fill:#6cc4d0}.h{fill:#ff6b64}}</style>
+  <mask id="cut"><path fill="#fff" d="M0 0h64v64H0z"/><circle cx="28" cy="15.5" r="5.5"/><rect x="11" y="28" width="64" height="22" rx="11"/></mask>
+  <path class="b" mask="url(#cut)" d="M19.5 3h17a5 5 0 0 1 3.6 1.5l8.4 8.7a5 5 0 0 1 1.5 3.6V56a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5V16.8a5 5 0 0 1 1.5-3.6l8.4-8.7A5 5 0 0 1 19.5 3z"/>
+  <rect class="h" x="15" y="32" width="47" height="14" rx="7"/>
+</svg>

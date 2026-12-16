@@ -22,7 +22,7 @@
 .comment dl { display: grid; grid-template-columns: 8.5rem 1fr; gap: 0.5rem 1rem; margin: 0; font-size: 0.9rem; }
 .comment dt { color: var(--muted); font-weight: 400; }
 .comment dd { margin: 0; min-width: 0; }
-.ok { color: var(--good); font-weight: 500; }
+.ok { color: var(--good); font-weight: 600; }
 .demo figcaption { margin: 0.9rem 1rem 0; font-size: 0.85rem; color: var(--muted); }
 @media (max-width: 560px) {
   .comment { margin-inline: 0.5rem; }

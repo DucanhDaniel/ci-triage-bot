@@ -1,10 +1,12 @@
+<img src="website/static/img/logo.svg" alt="" width="72">
+
 # CI Triage Bot
 
 Khi CI của một pull request bị đỏ, bot đọc log rồi bình luận vào PR: **lỗi thuộc loại nào, dòng log nào là căn cứ, ai nên xử lý**. Nếu bạn thêm token Claude, bot còn tìm nguyên nhân trong code, đề xuất cách sửa và chạy thử bản sửa.
 
 Dành cho repo **Java / Kotlin dùng Maven hoặc Gradle** (kể cả Android), chạy CI bằng GitHub Actions.
 
-**[Trang tài liệu](https://ducanhdaniel.github.io/ci-triage-bot/)** · [Cài đặt](https://ducanhdaniel.github.io/ci-triage-bot/docs/installation) · [Các loại lỗi](https://ducanhdaniel.github.io/ci-triage-bot/docs/reference/error-types) · [Xử lý sự cố](https://ducanhdaniel.github.io/ci-triage-bot/docs/troubleshooting)
+**[Trang tài liệu](https://ducanhdaniel.github.io/ci-triage-bot/vi/)** ([English](https://ducanhdaniel.github.io/ci-triage-bot/)) · [Cài đặt](https://ducanhdaniel.github.io/ci-triage-bot/vi/docs/installation) · [Các loại lỗi](https://ducanhdaniel.github.io/ci-triage-bot/vi/docs/reference/error-types) · [Xử lý sự cố](https://ducanhdaniel.github.io/ci-triage-bot/vi/docs/troubleshooting)
 
 ## Bot trả lời như thế nào
 
@@ -53,9 +55,9 @@ Gỡ bot: xóa file trên.
 
 | Tính năng | Cách bật |
 |---|---|
-| Nguyên nhân, cách sửa và chạy thử bản sửa | [Thêm token Claude](https://ducanhdaniel.github.io/ci-triage-bot/docs/guide/claude) |
-| Nút tạo pull request sửa lỗi | [Thêm `ci-bot-fix.yml`](https://ducanhdaniel.github.io/ci-triage-bot/docs/guide/fix-pull-request) |
-| Nhắc tên người phụ trách, đổi ngôn ngữ | [Thêm `ci-triage.json`](https://ducanhdaniel.github.io/ci-triage-bot/docs/configuration/ci-triage-json) |
+| Nguyên nhân, cách sửa và chạy thử bản sửa | [Thêm token Claude](https://ducanhdaniel.github.io/ci-triage-bot/vi/docs/guide/claude) |
+| Nút tạo pull request sửa lỗi | [Thêm `ci-bot-fix.yml`](https://ducanhdaniel.github.io/ci-triage-bot/vi/docs/guide/fix-pull-request) |
+| Nhắc tên người phụ trách, đổi ngôn ngữ | [Thêm `ci-triage.json`](https://ducanhdaniel.github.io/ci-triage-bot/vi/docs/configuration/ci-triage-json) |
 
 ## An toàn
 
@@ -64,15 +66,15 @@ Gỡ bot: xóa file trên.
 - Code của PR chỉ chạy trong container, ở một job không có secret và không có quyền nào.
 - Log chỉ rời khỏi GitHub khi bạn bật Claude.
 
-Chi tiết: [Quyền và an toàn](https://ducanhdaniel.github.io/ci-triage-bot/docs/security).
+Chi tiết: [Quyền và an toàn](https://ducanhdaniel.github.io/ci-triage-bot/vi/docs/security).
 
 ## Độ chính xác
 
-Trên những repo chưa từng thấy, macro-F1 theo loại lỗi trung bình đạt **0,79** (5 lần thử, từ 0,68 đến 0,84), so với nhãn do bộ quy tắc gán. Với log mà bộ quy tắc không nhận ra, mô hình chỉ đúng khoảng 4 trên 10 lần. Xem [cách đo và giới hạn](https://ducanhdaniel.github.io/ci-triage-bot/docs/reference/accuracy).
+Trên những repo chưa từng thấy, macro-F1 theo loại lỗi trung bình đạt **0,79** (5 lần thử, từ 0,68 đến 0,84), so với nhãn do bộ quy tắc gán. Với log mà bộ quy tắc không nhận ra, mô hình chỉ đúng khoảng 4 trên 10 lần. Xem [cách đo và giới hạn](https://ducanhdaniel.github.io/ci-triage-bot/vi/docs/reference/accuracy).
 
 ## Đóng góp
 
-Xem [hướng dẫn phát triển](https://ducanhdaniel.github.io/ci-triage-bot/docs/contributing/development). Trang tài liệu nằm ở [`website/`](website).
+Xem [hướng dẫn phát triển](https://ducanhdaniel.github.io/ci-triage-bot/vi/docs/contributing/development). Trang tài liệu nằm ở [`website/`](website).
 
 ## Nguồn gốc và giấy phép
 

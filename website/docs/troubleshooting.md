@@ -1,46 +1,46 @@
 ---
-sidebar_label: Xử lý sự cố
+sidebar_label: Troubleshooting
 ---
 
-# Xử lý sự cố
+# Troubleshooting
 
-## Workflow CI bot không chạy
+## The CI bot workflow doesn't start
 
-- **Sai tên workflow.** Tên trong `workflows: [...]` phải khớp từng ký tự với dòng `name:` của workflow build.
-- **File chưa ở nhánh mặc định.** GitHub chỉ đọc `ci-bot.yml` trên nhánh mặc định, không đọc bản trong PR.
-- **Actions đang tắt.** Repo fork phải bật Actions thủ công ở tab **Actions**.
+- **Wrong workflow name.** The name in `workflows: [...]` must exactly match the `name:` line of your build workflow.
+- **The file isn't on the default branch.** GitHub only reads `ci-bot.yml` from the default branch, not from a PR.
+- **Actions is off.** In a fork, you have to turn on Actions yourself in the **Actions** tab.
 
-## CI bot chạy nhưng hiện "skipped"
+## The CI bot run says "skipped"
 
-Đây là bình thường khi build không lỗi, bị hủy, hoặc do push kích hoạt. Bot chỉ phân tích lần chạy lỗi của PR.
+This is normal when the build passed, was canceled, or was triggered by a push. The bot only analyzes failed runs of a PR.
 
-## GitHub báo file workflow không hợp lệ
+## GitHub says the workflow file is invalid
 
-- **Thiếu quyền.** Giữ đủ 4 dòng trong `permissions`.
-- **Tổ chức chặn workflow bên ngoài.** Quản trị viên cần cho phép `DucanhDaniel/ci-triage-bot`.
-- **Sai thụt lề.** `secrets:` phải thẳng cột với `uses:`.
+- **Missing permissions.** Keep all 4 lines under `permissions`.
+- **Your organization blocks external workflows.** An admin must allow `DucanhDaniel/ci-triage-bot`.
+- **Wrong indentation.** `secrets:` must line up with `uses:`.
 
-## CI bot chạy xong nhưng không có bình luận
+## The CI bot run finished but there is no comment
 
-Mở bước **Triage** của lượt chạy để xem thông báo. Thường gặp nhất là không lấy được log: GitHub chỉ giữ log trong thời gian giới hạn (mặc định 90 ngày). Bot cũng không bình luận nếu không tìm được PR đang mở ứng với nhánh.
+Open the **Triage** step of the run to see its messages. The most common reason is that the log is gone: GitHub only keeps logs for a limited time (90 days by default). The bot also doesn't comment if it can't find an open PR for the branch.
 
-## Đã thêm token nhưng không có phần nguyên nhân
+## There is a token but no root cause
 
-1. Kiểm tra `ci-bot.yml` trên nhánh mặc định đã có 2 dòng `secrets`.
-2. Tên secret phải là `CLAUDE_CODE_OAUTH_TOKEN`.
-3. Chạy lại workflow **build**, không chạy lại **CI bot**.
-4. Nếu PR đến từ fork, bot [không gọi Claude theo mặc định](guide/claude.md#pull-request-từ-fork).
+1. Check that `ci-bot.yml` on the default branch has the two `secrets` lines.
+2. The secret must be named `CLAUDE_CODE_OAUTH_TOKEN`.
+3. Re-run the **build** workflow, not **CI bot**.
+4. For PRs from forks, the bot [doesn't call Claude by default](guide/claude.md#pull-requests-from-forks).
 
-Nếu bình luận ghi *Agent chưa chạy được*, lý do nằm ngay sau đó. Thường là token hết hạn hoặc gói Claude đã hết hạn mức.
+If the comment says *Agent chưa chạy được* (the agent could not run), the reason follows. Usually the token has expired or your Claude plan has reached its limit.
 
-## Bình luận ghi "Không chạy thử bản sửa"
+## The comment says "Không chạy thử bản sửa"
 
-Xem [bảng lý do](guide/verify-fix.md#khi-nào-bot-không-chạy-thử).
+This means the fix was not tested. See the [list of reasons](guide/verify-fix.mdx#when-the-bot-doesnt-test-the-fix).
 
-## Không thấy ô tạo PR sửa lỗi
+## There is no checkbox to create a fix PR
 
-Xem [điều kiện](guide/fix-pull-request.mdx#khi-nào-có-ô-này). File phải tên đúng là `ci-bot-fix.yml`.
+See [when it appears](guide/fix-pull-request.mdx#when-the-checkbox-appears). The file must be named exactly `ci-bot-fix.yml`.
 
-## Bot phân loại sai
+## The failure type is wrong
 
-Hãy [mở issue](https://github.com/DucanhDaniel/ci-triage-bot/issues/new) kèm link tới lượt build lỗi và loại lỗi đúng. Đừng dán log chứa thông tin riêng tư.
+Please [open an issue](https://github.com/DucanhDaniel/ci-triage-bot/issues/new) with a link to the failed build and the correct type. Don't paste logs that contain private information.

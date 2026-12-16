@@ -1,30 +1,30 @@
 ---
-sidebar_label: Nút tạo PR sửa lỗi
+sidebar_label: Fix pull request button
 ---
 
 import Example from '@site/src/components/Example';
 
-# Nút tạo PR sửa lỗi
+# Fix pull request button
 
-Với một số loại lỗi, bình luận có thêm ô **Tạo pull request sửa lỗi**. Khi bạn tick, bot áp đúng bản sửa đã đề xuất vào một nhánh mới rồi mở PR vào nhánh của PR gốc. Bước này không gọi AI.
+For some failure types the comment has a checkbox named **Tạo pull request sửa lỗi** (create a fix pull request). When you tick it, the bot applies the suggested fix to a new branch and opens a PR into the original PR's branch. This step doesn't call AI.
 
-Tính năng này cần bật [Claude](claude.md) trước, vì bản sửa do Claude đề xuất.
+You need to turn on [Claude](claude.md) first, because Claude writes the fix.
 
-## Bật tính năng
+## Turn it on
 
-1. Thêm file dưới đây vào nhánh mặc định. **Giữ nguyên tên file**, vì bot dựa vào tên này để biết có nên hiện ô hay không.
+1. Add this file to the default branch. **Keep the file name**, because the bot uses it to decide whether to show the checkbox.
 
    <Example file="ci-bot-fix.yml" path=".github/workflows/ci-bot-fix.yml" />
 
-2. Vào **Settings → Actions → General**, bật **Allow GitHub Actions to create and approve pull requests**.
+2. In **Settings → Actions → General**, turn on **Allow GitHub Actions to create and approve pull requests**.
 
-## Khi nào có ô này
+## When the checkbox appears
 
-- Loại lỗi là lỗi biên dịch, chất lượng code, bản quyền hoặc tài liệu.
-- Bản sửa có thay đổi ngoài file test và không bị [giới hạn phạm vi](claude.md#giới-hạn-phạm-vi-bản-sửa) loại bỏ.
+- The failure is a compilation, code quality, license or documentation error.
+- The fix changes at least one file that is not a test, and the [limits on the fix](claude.md#limits-on-the-suggested-fix) didn't reject it.
 
-Chỉ người có quyền ghi vào repo mới dùng được. Nếu người khác tick, bot bỏ qua.
+Only people with write access to the repository can use it. The bot ignores anyone else.
 
 :::note
-GitHub không tự chạy workflow cho PR do `GITHUB_TOKEN` tạo. CI sẽ chạy lại trên PR gốc sau khi bạn merge PR sửa lỗi.
+GitHub doesn't run workflows for PRs created with `GITHUB_TOKEN`. CI runs again on the original PR after you merge the fix PR.
 :::

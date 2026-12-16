@@ -6,16 +6,16 @@ import Example from '@site/src/components/Example';
 
 # ci-triage.json
 
-File tùy chọn, đặt ở `.github/ci-triage.json` trên nhánh mặc định. Chỉ giữ lại những mục bạn cần:
+An optional file at `.github/ci-triage.json` on the default branch. Keep only the settings you need:
 
 <Example file="ci-triage.json" path=".github/ci-triage.json" />
 
-| Mục | Ý nghĩa | Mặc định |
+| Setting | Meaning | Default |
 |---|---|---|
-| `mention` | Nhắc tên (@) người xử lý nếu họ có quyền trong repo | `true` |
-| `ci` | Tên đăng nhập GitHub của người phụ trách cấu hình CI, dùng khi không tìm được người sửa file workflow gần nhất | không có |
-| `infra` | Tên đăng nhập của người trực hạ tầng | không có |
-| `language` | Ngôn ngữ phần nguyên nhân và cách sửa: `vi` hoặc `en` | `vi` |
-| `agent_on_forks` | Cho Claude đọc PR từ fork. Xem [rủi ro](../guide/claude.md#pull-request-từ-fork) | `false` |
+| `mention` | Mention (@) the assignee if they have access to the repository | `true` |
+| `ci` | GitHub username of the CI maintainer, used when the last person to change the workflow file can't be found | none |
+| `infra` | GitHub username of the person on call for infrastructure | none |
+| `language` | Language of the root cause and suggested fix: `vi` or `en` | `vi` |
+| `agent_on_forks` | Let Claude read PRs from forks. See [the risk](../guide/claude.md#pull-requests-from-forks) | `false` |
 
-Ghi tên đăng nhập không kèm dấu `@`. File phải là JSON hợp lệ, nếu không bot dùng giá trị mặc định cho mọi mục.
+Write usernames without `@`. The file must be valid JSON. If it isn't, the bot uses the default for every setting.

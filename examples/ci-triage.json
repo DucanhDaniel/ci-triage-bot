@@ -1,7 +1,7 @@
 {
   "mention": true,
-  "ci": "ten-nguoi-phu-trach-ci",
-  "infra": "ten-nguoi-truc-ha-tang",
-  "language": "vi",
+  "ci": "ci-maintainer-username",
+  "infra": "on-call-username",
+  "language": "en",
   "agent_on_forks": false
 }

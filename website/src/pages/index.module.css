@@ -13,6 +13,7 @@
 .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.8rem; }
 .install { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 3.5rem; align-items: start; }
 .lead { max-width: 44rem; }
+.shots { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem; align-items: start; }
 .scroll { overflow-x: auto; }
 .compare { display: table; width: 100%; }
 .compare thead, .compare tr, .compare tbody tr:nth-child(2n) { background: none; border: 0; border-bottom: 1px solid var(--line); }
@@ -23,7 +24,7 @@
 .no { color: var(--muted); }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; }
 @media (max-width: 900px) {
-  .page .hero, .install, .two { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .page .hero, .install, .two, .shots { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
   .page .hero { padding-top: 2.5rem; }
   .page section { padding-top: 3.5rem; }
   .compare td, .compare thead th:not(:first-child) { width: 5.5rem; }

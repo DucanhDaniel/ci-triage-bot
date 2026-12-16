@@ -1,17 +1,17 @@
-# Chép vào .github/workflows/ci-bot.yml trên nhánh mặc định của repo.
+# Copy to .github/workflows/ci-bot.yml on the default branch.
 name: CI bot
 on:
   workflow_run:
-    workflows: [Build]   # ← đổi thành tên workflow build
+    workflows: [Build]   # ← your build workflow's name
     types: [completed]
 permissions:
-  actions: read          # đọc log của lần chạy lỗi
-  contents: read         # đọc code ở commit lỗi
-  pull-requests: write   # bình luận, đặt gợi ý sửa
+  actions: read          # read the failed run's log
+  contents: read         # read the code at the failing commit
+  pull-requests: write   # comment and suggest fixes
   issues: write
 jobs:
   bot:
     uses: DucanhDaniel/ci-triage-bot/.github/workflows/triage.yml@v1
-    # Bỏ dấu # ở 2 dòng dưới để có thêm nguyên nhân và cách sửa (cần secret CLAUDE_CODE_OAUTH_TOKEN):
+    # Uncomment the next 2 lines to get the root cause and a fix (needs the CLAUDE_CODE_OAUTH_TOKEN secret):
     # secrets:
     #   claude_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}

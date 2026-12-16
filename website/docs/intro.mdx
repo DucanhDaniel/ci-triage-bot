@@ -1,0 +1,46 @@
+---
+sidebar_label: Introduction
+---
+
+import Shot from '@site/src/components/Shot';
+
+# Introduction
+
+When CI fails on a pull request (PR), you usually have to open a log with thousands of lines to find the few that matter. CI Triage Bot does that for you and posts the result as a comment on the PR.
+
+The comment tells you:
+
+- **What kind of failure it is**, out of [13 types](reference/error-types.md), such as a compilation error, a failing unit test or a network problem.
+- **Which log lines support that**.
+- **Who should look at it**: the PR author, the file's owner, the CI maintainer or whoever is on call for infrastructure.
+
+If you [add a Claude token](guide/claude.md), the bot also finds the root cause in the code, suggests a fix and tests that fix.
+
+<Shot name="comment-test" />
+
+## Which repositories it supports
+
+| | Supported |
+|---|---|
+| Languages | Java, Kotlin (including Android) |
+| Build tools | Maven, Gradle |
+| CI service | GitHub Actions |
+| Runs it analyzes | Triggered by a pull request and finished as failed |
+
+The bot ignores runs triggered by pushing directly to a branch.
+
+:::note Comment language
+The fixed parts of the comment, such as headings and labels, are in Vietnamese only for now. The root cause and the suggested fix can be written in English: see [`language`](configuration/ci-triage-json.mdx). These docs give the Vietnamese labels with their English meaning.
+:::
+
+## Examples
+
+Both comments below are real:
+
+- [Failing unit test, with Claude](https://github.com/DucanhDaniel/SchoolManager/pull/1#issuecomment-7762214573): the bot finds the line that broke the test, suggests a fix on that line and tests it successfully.
+- [Compilation error, with Claude](https://github.com/DucanhDaniel/SchoolManager/pull/2#issuecomment-7762208330): the bot points to the call to a missing method, writes that method and tests it.
+
+## Next steps
+
+1. [Install the bot](installation.mdx) with one file.
+2. [Try it](try-it.md) on a PR that fails on purpose.

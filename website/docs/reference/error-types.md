@@ -1,72 +1,72 @@
 ---
-sidebar_label: Các loại lỗi
+sidebar_label: Failure types
 ---
 
-# Các loại lỗi
+# Failure types
 
-Bot phân loại theo ba tầng: lỗi nằm ở đâu, hướng xử lý, và loại lỗi cụ thể. Có 13 loại. Tên trong ngoặc là mã xuất hiện trong bình luận.
+The bot classifies on three levels: where the problem is, how to handle it, and the specific type. There are 13 types. The name in parentheses is the code shown in the comment.
 
-## Lỗi ở dự án
+## Project failures
 
-Cần thay đổi trong repo: code, test, file build hoặc tài liệu.
+Something in the repository needs to change: code, tests, build files or documentation.
 
-### Sửa code theo thông báo lỗi
+### Fix the code from the error message
 
-Thông báo lỗi đã chỉ ra file và dòng cần sửa.
+The error message already points to the file and line.
 
-| Loại | Ý nghĩa | Dấu hiệu thường gặp trong log |
+| Type | Meaning | Typical signs in the log |
 |---|---|---|
-| Lỗi biên dịch (`compile`) | Code không biên dịch được: sai cú pháp, sai kiểu, gọi hàm không tồn tại | `COMPILATION ERROR`, `cannot find symbol`, `Unresolved reference` |
-| Kiểm tra chất lượng code (`quality`) | Vi phạm quy tắc định dạng, lint hoặc phân tích tĩnh | `The following files had format violations`, lỗi Checkstyle |
-| Lỗi tài liệu (`doc`) | Javadoc tham chiếu sai hoặc có thẻ không hợp lệ | `error: reference not found` |
-| Cấu hình build sai (`buildconfig`) | `pom.xml` hoặc `build.gradle` khai báo sai | `'dependencies.dependency.version' … is missing`, `Script compilation error` |
+| Compilation error (`compile`) | The code doesn't compile: bad syntax, wrong type, missing method | `COMPILATION ERROR`, `cannot find symbol`, `Unresolved reference` |
+| Code quality (`quality`) | Formatting, lint or static analysis rules are broken | `The following files had format violations`, Checkstyle errors |
+| Documentation (`doc`) | Javadoc has a bad reference or an invalid tag | `error: reference not found` |
+| Build configuration (`buildconfig`) | `pom.xml` or `build.gradle` is wrong | `'dependencies.dependency.version' … is missing`, `Script compilation error` |
 
-### Tái hiện lỗi ở máy để sửa
+### Reproduce locally
 
-Log CI thường không đủ. Chạy lại `mvn verify` hoặc `gradle check` ở máy để xem chi tiết.
+The CI log is often not enough. Run `mvn verify` or `gradle check` on your machine to see the details.
 
-| Loại | Ý nghĩa | Dấu hiệu thường gặp trong log |
+| Type | Meaning | Typical signs in the log |
 |---|---|---|
-| Unit test lỗi (`testfailure`) | Unit test không đạt | `Tests run: …, Failures: …`, `… tests completed, … failed` |
-| Lỗi thư viện phụ thuộc (`dependency`) | Không tìm thấy thư viện hoặc xung đột phiên bản | `Could not find …`, `Non-resolvable parent POM` |
-| Thiếu ghi chú bản quyền (`license`) | File thiếu phần header bản quyền | `Some files do not have the expected license header` |
+| Unit test (`testfailure`) | A unit test fails | `Tests run: …, Failures: …`, `… tests completed, … failed` |
+| Dependency (`dependency`) | A library is missing or versions conflict | `Could not find …`, `Non-resolvable parent POM` |
+| License header (`license`) | A file has no license header | `Some files do not have the expected license header` |
 
-### Sửa dựa trên kết quả CI
+### Fix based on CI results
 
-Lỗi cần môi trường của CI mới thấy, nên khó tái hiện ở máy.
+The failure only shows up in the CI environment, so it is hard to reproduce locally.
 
-| Loại | Ý nghĩa | Dấu hiệu thường gặp trong log |
+| Type | Meaning | Typical signs in the log |
 |---|---|---|
-| Test tích hợp lỗi (`itestfailure`) | Test cần server thật, container hoặc máy ảo Android không đạt | Test tên kết thúc bằng `IT`, `connected…AndroidTest` |
+| Integration test (`itestfailure`) | A test that needs a real server, a container or an Android emulator fails | Test names ending in `IT`, `connected…AndroidTest` |
 
-## Lỗi ở môi trường CI
+## CI environment failures
 
-Code của dự án thường không cần đổi.
+The project's code usually doesn't need to change.
 
-### Sửa cấu hình CI
+### Fix the CI configuration
 
-Chạy lại vẫn lỗi cho tới khi sửa cấu hình.
+Re-running won't help until the configuration is fixed.
 
-| Loại | Ý nghĩa | Dấu hiệu thường gặp trong log |
+| Type | Meaning | Typical signs in the log |
 |---|---|---|
-| Cấu hình CI / runner sai (`infra`) | Sai file workflow, secret, quyền hoặc thiết lập runner | `Can't find 'action.yml'`, lỗi token |
-| Lỗi thao tác git (`git`) | Workflow không đẩy hoặc kéo được repo | `failed to push some refs` |
-| Lỗi môi trường Android (`androidsdk`) | Máy ảo chưa sẵn sàng hoặc không cài được SDK | `could not connect to TCP port 5554` |
+| CI or runner configuration (`infra`) | The workflow file, a secret, a permission or the runner setup is wrong | `Can't find 'action.yml'`, token errors |
+| Git operation (`git`) | The workflow can't push to or pull from a repository | `failed to push some refs` |
+| Android environment (`androidsdk`) | The emulator isn't ready or the SDK can't be installed | `could not connect to TCP port 5554` |
 
-### Kiểm tra hạ tầng ngoài
+### Check external infrastructure
 
-Kiểm tra dịch vụ bên ngoài, khi ổn thì chạy lại job.
+Check the external service, then re-run the job once it's back.
 
-| Loại | Ý nghĩa | Dấu hiệu thường gặp trong log |
+| Type | Meaning | Typical signs in the log |
 |---|---|---|
-| Lỗi mạng / dịch vụ ngoài (`network`) | Không tải được thư viện, action hoặc image | `Docker pull failed`, `Too Many Requests` |
-| Runner dừng giữa chừng (`crash`) | Máy chạy CI bị tắt, hết bộ nhớ hoặc quá thời gian | `The runner has received a shutdown signal`, `Java heap space` |
+| Network or external service (`network`) | A library, action or image can't be downloaded | `Docker pull failed`, `Too Many Requests` |
+| Runner stopped (`crash`) | The CI machine shut down, ran out of memory or timed out | `The runner has received a shutdown signal`, `Java heap space` |
 
 :::note
-Mô hình không chỉ tìm các dấu hiệu trên mà đọc cả đoạn log xung quanh. Các dấu hiệu được liệt kê để bạn dễ đối chiếu.
+The model doesn't just search for these signs. It reads the surrounding log as well. They are listed here so you can compare them with your own log.
 :::
 
-## Chưa nhận ra được
+## Not recognized yet
 
-- **Test chập chờn** (lúc đạt lúc không): bot thường báo là unit test lỗi.
-- **Phá vỡ tương thích API**: chưa đủ dữ liệu để mô hình học.
+- **Flaky tests**, which pass and fail without a code change: the bot usually reports a unit test failure.
+- **Breaking API changes**: there wasn't enough data for the model to learn this type.

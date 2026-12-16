@@ -1,35 +1,35 @@
 ---
-sidebar_label: Phát hành
+sidebar_label: Releasing
 ---
 
-# Phát hành phiên bản mới
+# Release a new version
 
-Dành cho người bảo trì.
+For maintainers.
 
-1. Ở repo đề tài, chạy `python -m project3.demo.release`, rồi xem `git diff` ở repo này.
-2. Commit, push và chờ workflow **Test** xanh.
-3. Gắn tag:
+1. In the research repository, run `python -m project3.demo.release`, then check `git diff` in this repository.
+2. Commit, push and wait for the **Test** workflow to pass.
+3. Create the tag:
 
    ```bash
    git tag v1.0.1
    git push origin v1.0.1
    ```
 
-Workflow **Release** chạy test, tải mô hình và kiểm tra sha256, chạy mô hình trên một log mẫu, tạo GitHub Release, rồi chuyển tag `v1` sang bản mới. Nếu một bước lỗi, `v1` giữ nguyên.
+The **Release** workflow runs the tests, downloads the model and checks its SHA-256, runs the model on a sample log, creates the GitHub release and then moves the `v1` tag to the new version. If any step fails, `v1` stays where it is.
 
-## Đánh số
+## Version numbers
 
-| Thay đổi | Ví dụ |
+| Change | Example |
 |---|---|
-| Sửa lỗi | `v1.0.1` |
-| Thêm tính năng, người dùng không phải sửa gì | `v1.1.0` |
-| Người dùng phải sửa file của họ, như đổi tên secret hoặc thêm quyền | `v2.0.0` |
+| Bug fix | `v1.0.1` |
+| New feature, users don't have to change anything | `v1.1.0` |
+| Users must change their files, such as a renamed secret or a new permission | `v2.0.0` |
 
-## Đổi mô hình
+## Change the model
 
-File mô hình nằm ở release riêng, như `weights-v1`.
+Model files are in their own release, such as `weights-v1`.
 
-1. Cập nhật đường dẫn trong `src/project3/demo/release.py` ở repo đề tài.
-2. Chạy `python -m project3.demo.release --weights-tag weights-v2`.
-3. Tạo release `weights-v2`, đánh dấu pre-release, đính kèm 2 file trong `dist/weights/`.
-4. Phát hành phiên bản như trên. Giữ lại `weights-v1` cho những repo đang cố định bản cũ.
+1. Update the paths in `src/project3/demo/release.py` in the research repository.
+2. Run `python -m project3.demo.release --weights-tag weights-v2`.
+3. Create the `weights-v2` release, mark it as a pre-release and attach the two files from `dist/weights/`.
+4. Release a version as above. Keep `weights-v1` for repositories pinned to an older version.

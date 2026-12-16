@@ -1,35 +1,35 @@
 ---
-sidebar_label: Độ chính xác và giới hạn
+sidebar_label: Accuracy and limits
 ---
 
-# Độ chính xác và giới hạn
+# Accuracy and limits
 
-## Trên những repo chưa từng thấy
+## On repositories it has never seen
 
-Mô hình học từ log của 278 repo mã nguồn mở. Dữ liệu được chia thành 5 phần theo repo. Mỗi lần, mô hình học trên các phần còn lại và được chấm trên phần chưa từng thấy.
+The model learned from the logs of 278 open-source repositories. The data was split into 5 parts by repository. Each time, the model trained on the other parts and was scored on the part it had never seen.
 
-| Lần thử | 1 | 2 | 3 | 4 | 5 | Trung bình |
+| Round | 1 | 2 | 3 | 4 | 5 | Average |
 |---|---|---|---|---|---|---|
-| Macro-F1 theo loại lỗi | 0,80 | 0,81 | 0,80 | 0,84 | 0,68 | **0,79** |
+| Macro-F1 by failure type | 0.80 | 0.81 | 0.80 | 0.84 | 0.68 | **0.79** |
 
-Macro-F1 là điểm trung bình giữa các loại lỗi, mỗi loại có trọng số như nhau. Tối đa là 1. Bản phát hành dùng mô hình của lần thử thứ 4.
+Macro-F1 is the average score across failure types, with each type counting equally. The maximum is 1. The released bot uses the model from round 4.
 
-## Con số này chưa nói hết
+## What this number doesn't tell you
 
-**Đáp án do bộ quy tắc tạo ra.** Điểm ở trên đo mức độ mô hình khớp với một bộ quy tắc dò dấu hiệu trong log, nên những log có dấu hiệu rõ ràng chiếm phần lớn.
+**The reference labels come from rules.** The score measures how well the model agrees with a set of rules that look for known signs in the log. Logs with clear signs therefore make up most of the data.
 
-**Với log lạ, kết quả kém hơn nhiều.** Trên 73 lần chạy mà bộ quy tắc không nhận ra và được người gán nhãn, mô hình đúng khoảng **4 trên 10** lần.
+**Unfamiliar logs are much harder.** On 73 runs that the rules could not label and a person labeled instead, the model was right about **4 times out of 10**.
 
-Vì vậy, hãy chú ý kết luận *chưa đủ tin cậy* trong bình luận.
+So pay attention to the *chưa đủ tin cậy* (not confident) verdict in the comment.
 
-## Những gì bot chưa làm được
+## What the bot can't do yet
 
-- Không hỗ trợ ngôn ngữ ngoài Java và Kotlin, hay công cụ build ngoài Maven và Gradle.
-- Không nhận ra test chập chờn và lỗi phá vỡ tương thích API.
-- Không phân tích lần chạy do push kích hoạt.
-- Khi nhiều job cùng lỗi, bot đưa ra một loại lỗi chung và chỉ đọc log của tối đa 2 job.
-- Nguyên nhân và bản sửa do AI viết ra, có thể sai kể cả khi bản sửa đã chạy qua.
+- It doesn't support languages other than Java and Kotlin, or build tools other than Maven and Gradle.
+- It doesn't recognize flaky tests or breaking API changes.
+- It doesn't analyze runs triggered by a push.
+- When several jobs fail, it gives one failure type for all of them and reads the logs of at most 2 jobs.
+- The root cause and the fix are written by AI. They can be wrong even when the fix passes its test.
 
-## Phần Claude
+## The Claude part
 
-Chưa có số đo độ chính xác cho phần tìm nguyên nhân trong bản phát hành này. Hãy xem nó như gợi ý để bắt đầu, và đọc kỹ trước khi áp dụng.
+We have no accuracy figure yet for root cause analysis in this release. Treat it as a starting point and read it carefully before you apply anything.

@@ -1,41 +1,42 @@
 ---
-sidebar_label: Vòng học lại
+sidebar_label: Retraining loop
+hide_table_of_contents: true
 ---
 
 import {Retraining} from '@site/src/components/Diagram';
 
-# Vòng học lại
+# Retraining loop
 
 <Retraining />
 
-:::info Đang thử nghiệm
-Bản v1 dùng một mô hình cố định và **không** học từ repo của bạn. Vòng này đang chạy thử ở [một repo riêng](https://github.com/DucanhDaniel/jsoup), vì bước huấn luyện cần GPU mà GitHub Actions không có.
+:::info Experimental
+Version 1 uses a fixed model and does **not** learn from your repository. This loop is being tested in [a separate repository](https://github.com/DucanhDaniel/jsoup), because training needs a GPU and GitHub Actions doesn't provide one for free.
 :::
 
-## Vì sao cần học lại
+## Why retrain
 
-Công cụ build, thư viện và cách viết log thay đổi liên tục. Bảng dưới đo tỉ lệ đoán đúng loại lỗi trên dữ liệu năm 2026, mỗi tháng 4.000 lần chạy lỗi. Đáp án do bộ quy tắc gán.
+Build tools, libraries and log formats keep changing. The table shows how often the model chose the right failure type on 2026 data, with 4,000 failed runs per month. The reference labels come from a set of rules.
 
-| Cách làm | Tháng 9 | Tháng 10 |
+| Approach | September | October |
 |---|---|---|
-| Chỉ học một lần, bằng dữ liệu tháng 7 | 88,8% | 86,9% |
-| Học tiếp mỗi tháng, kèm một phần dữ liệu cũ | 95,2% | 95,8% |
-| Huấn luyện lại từ đầu mỗi tháng | 94,2% | 95,9% |
+| Train once, on July data | 88.8% | 86.9% |
+| Continue training every month, with some older data | 95.2% | 95.8% |
+| Train from scratch every month | 94.2% | 95.9% |
 
-Học tiếp cho kết quả ngang với huấn luyện lại từ đầu, nhưng tốn ít thời gian GPU hơn. Chạy lại cùng một cách có thể lệch khoảng 2 điểm, nên hai dòng cuối không khác nhau đáng kể.
+Continuing from the current model works as well as training from scratch and takes less GPU time. Two runs of the same setup can differ by about 2 points, so the last two rows are not meaningfully different.
 
-## Các bước
+## Steps
 
-1. **Bot phân loại lỗi** và bình luận vào PR như bình thường.
-2. **Người sửa xác nhận.** Khi PR đóng, bot đăng danh sách loại lỗi và tích sẵn loại nó đã đoán. Người sửa giữ nguyên hoặc chọn loại khác.
-3. **Gom lỗi mới mỗi tháng.** Chỉ lấy những lần lỗi cũ hơn 7 ngày, để người sửa kịp xác nhận. Nếu không ai xác nhận, bot dùng nhãn của bộ quy tắc.
-4. **Kiểm tra số lượng.** Mặc định cần ít nhất 50 lần lỗi có nhãn. Chưa đủ thì chờ tháng sau.
-5. **Học tiếp** từ mô hình đang dùng, trên lỗi mới cộng với 10% dữ liệu của mỗi tháng cũ. Phần dữ liệu cũ giúp mô hình không quên những loại lỗi ít gặp.
-6. **So với mô hình cũ** trên hai tập mà cả hai chưa học: những lỗi mới được giữ riêng, và một tập cố định gồm 1.500 lần lỗi cũ.
-7. **Mở PR cập nhật** kèm bảng so sánh. PR ghi rõ mô hình mới có kém hơn mô hình cũ ở tập nào không.
-8. **Người duyệt merge.** Mô hình chỉ đổi sau bước này.
+1. **The bot classifies a failure** and comments on the PR as usual.
+2. **The developer confirms it.** When the PR closes, the bot posts the list of failure types with its own prediction already ticked. The developer keeps it or chooses another one.
+3. **New failures are collected every month.** Only failures older than 7 days are used, so developers have time to confirm them. If nobody does, the label from the rules is used.
+4. **The number is checked.** By default, at least 50 labeled failures are needed. Otherwise the loop waits until next month.
+5. **Training continues** from the current model, on the new failures plus 10% of each earlier month. The older data keeps the model from forgetting rare types.
+6. **The new model is compared with the current one** on two sets neither has trained on: new failures that were held back, and a fixed set of 1,500 older failures.
+7. **An update PR is opened** with the comparison. It says whether the new model is worse on any set.
+8. **A person reviews and merges it.** The model only changes after this step.
 
-## Giới hạn
+## Limits
 
-- Với ít lỗi mới, phép so sánh ở bước 6 chỉ loại được mô hình kém đi rõ rệt. Ở lần chạy thử với 154 lỗi mới, chênh lệch giữa hai mô hình gần như bằng 0.
-- Nhãn của bộ quy tắc có thể sai, nên xác nhận của người sửa luôn được ưu tiên.
+- With few new failures, the comparison in step 6 can only catch a model that is clearly worse. In a trial with 154 new failures, the two models performed almost the same.
+- Labels from the rules can be wrong, so a developer's confirmation always takes priority.

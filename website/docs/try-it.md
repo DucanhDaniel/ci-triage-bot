@@ -1,27 +1,27 @@
 ---
-sidebar_label: Thử bot
+sidebar_label: Try the bot
 ---
 
-# Thử bot bằng một PR lỗi
+# Try the bot on a failing PR
 
-Cách nhanh nhất để biết bot đã chạy là mở một PR có lỗi biên dịch cố ý.
+The quickest way to check that the bot works is to open a PR with a deliberate compilation error.
 
-1. Tạo nhánh mới và gọi một hàm không tồn tại trong một file Java:
+1. Create a branch and call a method that doesn't exist in a Java file:
 
    ```java
-   studentService.searchByName("An"); // searchByName chưa được viết
+   studentService.searchByName("An"); // searchByName is not written yet
    ```
 
-2. Push nhánh và mở PR. Nhánh phải nằm trong chính repo này nếu bạn muốn thử cả phần Claude.
-3. Chờ workflow build kết thúc với trạng thái lỗi. Sau đó workflow **CI bot** tự chạy, bạn xem được ở tab **Actions**.
-4. Bình luận của bot xuất hiện trong PR. Trên [repo thử nghiệm](https://github.com/DucanhDaniel/SchoolManager/pulls), bước này mất khoảng 2 đến 3 phút.
+2. Push the branch and open a PR. To try the Claude features too, the branch must be in this repository, not in a fork.
+3. Wait for the build workflow to fail. The **CI bot** workflow then starts by itself. You can follow it in the **Actions** tab.
+4. The bot's comment appears on the PR. In our [test repository](https://github.com/DucanhDaniel/SchoolManager/pulls) this takes about 2 to 3 minutes.
 
-Thử xong, đóng PR và xóa nhánh.
+When you're done, close the PR and delete the branch.
 
-## Chạy lại sau khi đổi cấu hình
+## Run again after changing the configuration
 
-Mở lượt chạy của workflow **build** rồi chọn **Re-run failed jobs**. Đừng chạy lại lượt **CI bot**, vì GitHub sẽ dùng lại file cấu hình cũ của lượt đó.
+Open the **build** workflow run and choose **Re-run failed jobs**. Don't re-run the **CI bot** run, because GitHub would use the old configuration file again.
 
-Bot cập nhật bình luận cũ, không tạo bình luận mới. Mỗi workflow build có một bình luận riêng.
+The bot updates its existing comment instead of adding a new one. Each build workflow has its own comment.
 
-Không thấy bình luận? Xem [Xử lý sự cố](troubleshooting.md).
+No comment? See [Troubleshooting](troubleshooting.md).

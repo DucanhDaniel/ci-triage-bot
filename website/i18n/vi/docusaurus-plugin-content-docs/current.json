@@ -1,0 +1,17 @@
+{
+  "sidebar.docs.category.Get started": {
+    "message": "Bắt đầu"
+  },
+  "sidebar.docs.category.Guides": {
+    "message": "Hướng dẫn sử dụng"
+  },
+  "sidebar.docs.category.Configuration": {
+    "message": "Cấu hình"
+  },
+  "sidebar.docs.category.Reference": {
+    "message": "Tham khảo"
+  },
+  "sidebar.docs.category.Contributing": {
+    "message": "Đóng góp"
+  }
+}
