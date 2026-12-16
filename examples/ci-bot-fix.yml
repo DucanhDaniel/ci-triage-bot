@@ -1,0 +1,13 @@
+# Tùy chọn. Chép vào .github/workflows/ci-bot-fix.yml (giữ đúng tên file: bot dựa vào tên này để hiện ô tạo PR).
+# Cần bật Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests".
+name: CI bot fix
+on:
+  issue_comment:
+    types: [edited]
+permissions:
+  contents: write        # tạo nhánh chứa bản sửa
+  pull-requests: write
+  issues: write
+jobs:
+  fix:
+    uses: DucanhDaniel/ci-triage-bot/.github/workflows/fix.yml@v1

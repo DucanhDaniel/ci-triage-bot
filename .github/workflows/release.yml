@@ -1,0 +1,33 @@
+name: Release
+# Đẩy tag vX.Y.Z -> chạy test + thử mô hình thật -> tạo GitHub Release -> chuyển tag vX sang bản này.
+# Các repo dùng `@vX` nhận bản mới ở lần chạy kế tiếp. Xem RELEASING.md.
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q -r requirements.txt -r requirements-model.txt pytest
+      - name: Unit tests
+        run: PYTHONPATH=src python -m pytest -q
+      - name: Download model (checks sha256)
+        run: python scripts/get_model.py --repo "$GITHUB_REPOSITORY" --out model
+      - name: Run the real model on a sample
+        run: PYTHONPATH=src P3_ENCODER=model/encoder python scripts/smoke.py
+      - name: Create release and move the major tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes
+          major="${GITHUB_REF_NAME%%.*}"
+          git tag -f "$major" && git push -f origin "refs/tags/$major"

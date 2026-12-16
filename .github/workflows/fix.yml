@@ -1,0 +1,40 @@
+name: CI fix (reusable)
+# Tùy chọn (xem examples/ci-bot-fix.yml): khi người có quyền ghi tick ô "Tạo pull request sửa lỗi" trong bình luận của bot,
+# áp đúng các thay đổi đã đề xuất lên nhánh mới và mở pull request vào nhánh của PR. Không gọi AI, không chạy code của PR.
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  fix:
+    if: >-
+      github.event.issue.pull_request && github.event.comment.user.type == 'Bot'
+      && contains(github.event.comment.body, 'p3-ci-triage')
+      && contains(github.event.comment.body, '- [x] **Tạo pull request sửa lỗi**')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Get bot code
+        env:
+          BOT_REPO: ${{ job.workflow_repository }}
+          BOT_SHA: ${{ job.workflow_sha }}
+        run: |
+          git init -q "$HOME/bot" && cd "$HOME/bot"
+          git fetch -q --depth 1 "https://github.com/$BOT_REPO" "$BOT_SHA" && git checkout -q FETCH_HEAD
+          pip install -q requests==2.34.2
+      - name: Apply suggested fix and open pull request
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          COMMENT: ${{ github.event.comment.id }}
+          SENDER: ${{ github.event.sender.login }}
+        run: |
+          PYTHONPATH="$HOME/bot/src" python -m project3.demo.bot --repo "$REPO" --fix-comment "$COMMENT" --sender "$SENDER"

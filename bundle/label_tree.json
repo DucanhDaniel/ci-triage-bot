@@ -1,0 +1,57 @@
+{
+ "l1": [
+  "du_an",
+  "moi_truong"
+ ],
+ "l2": [
+  "viet_code",
+  "build_local",
+  "ci_merge",
+  "cau_hinh_ci",
+  "chay_lai"
+ ],
+ "group": {
+  "viet_code": "du_an",
+  "build_local": "du_an",
+  "ci_merge": "du_an",
+  "cau_hinh_ci": "moi_truong",
+  "chay_lai": "moi_truong"
+ },
+ "l3": [
+  "androidsdk",
+  "buildconfig",
+  "compile",
+  "crash",
+  "dependency",
+  "doc",
+  "git",
+  "infra",
+  "itestfailure",
+  "license",
+  "network",
+  "quality",
+  "testfailure"
+ ],
+ "parent": {
+  "testfailure": "build_local",
+  "compile": "viet_code",
+  "itestfailure": "ci_merge",
+  "quality": "viet_code",
+  "dependency": "build_local",
+  "crash": "chay_lai",
+  "network": "chay_lai",
+  "infra": "cau_hinh_ci",
+  "buildconfig": "viet_code",
+  "androidsdk": "cau_hinh_ci",
+  "license": "build_local",
+  "doc": "viet_code",
+  "git": "cau_hinh_ci",
+  "compatibility": "build_local",
+  "flaky": "ci_merge"
+ },
+ "min_leaf": 50,
+ "dropped_leaves": {
+  "compatibility": 44,
+  "flaky": 16
+ }
+}

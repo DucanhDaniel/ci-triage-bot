@@ -1,0 +1,155 @@
+name: CI triage (reusable)
+# Repo khác gọi file này: uses: DucanhDaniel/ci-triage-bot/.github/workflows/triage.yml@v1 (xem examples/ci-bot.yml)
+#   triage  đọc log, phân loại lỗi, (có token Claude) tìm nguyên nhân, bình luận vào PR. KHÔNG chạy code của PR.
+#   verify  áp bản sửa và chạy lại bước CI lỗi trong container. KHÔNG có secret, GITHUB_TOKEN không có quyền nào.
+#   report  điền kết quả chạy thử vào bình luận.
+on:
+  workflow_call:
+    inputs:
+      claude-model:
+        description: Mô hình Claude dùng để tìm nguyên nhân
+        type: string
+        default: claude-opus-5-5
+    secrets:
+      claude_token:
+        description: Token của gói Claude (claude setup-token)
+        required: false
+      anthropic_api_key:
+        description: API key trả theo lượng dùng, thay cho claude_token
+        required: false
+
+permissions: {}
+
+jobs:
+  triage:
+    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+      issues: write
+    outputs:
+      plan: ${{ steps.plan.outputs.plan }}
+    env:
+      HAS_CLAUDE: ${{ secrets.claude_token != '' || secrets.anthropic_api_key != '' }}
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Get bot code
+        env:
+          BOT_REPO: ${{ job.workflow_repository }}
+          BOT_SHA: ${{ job.workflow_sha }}
+        run: |
+          git init -q "$HOME/bot" && cd "$HOME/bot"
+          git fetch -q --depth 1 "https://github.com/$BOT_REPO" "$BOT_SHA" && git checkout -q FETCH_HEAD
+          echo "PYTHONPATH=$HOME/bot/src" >> "$GITHUB_ENV"
+      - name: Install
+        run: pip install -q -r "$HOME/bot/requirements.txt" -r "$HOME/bot/requirements-model.txt"
+      - name: Install Claude Code
+        if: env.HAS_CLAUDE == 'true'
+        run: npm install -g --silent @anthropic-ai/claude-code@2.1.348
+      - name: Download model
+        env:
+          BOT_REPO: ${{ job.workflow_repository }}
+        run: python "$HOME/bot/scripts/get_model.py" --repo "$BOT_REPO" --out "$HOME/model"
+      - name: Triage
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.claude_token }}
+          ANTHROPIC_API_KEY: ${{ secrets.anthropic_api_key }}
+          P3_AGENT_MODEL: ${{ inputs.claude-model }}
+          P3_AGENT_WS: ${{ runner.temp }}/ws
+          P3_REPO_CACHE: ${{ runner.temp }}/repos
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          PLAN: ${{ runner.temp }}/plan.json
+        run: |
+          # biến rỗng vẫn được Claude Code coi là đã khai báo -> bỏ hẳn
+          [ -n "$CLAUDE_CODE_OAUTH_TOKEN" ] || unset CLAUDE_CODE_OAUTH_TOKEN
+          [ -n "$ANTHROPIC_API_KEY" ] || unset ANTHROPIC_API_KEY
+          export P3_ENCODER="$HOME/model/encoder"
+          args=(); [ "$HAS_CLAUDE" = true ] || args+=(--no-agent)
+          python -m project3.demo.bot --repo "$REPO" --run-id "$RUN_ID" --bundle "$HOME/bot/bundle" \
+            --weights "$HOME/model/classifier.pt" --cause-weights "$HOME/model/cause-lines.pt" \
+            --verify-out "$PLAN" "${args[@]}"
+      - id: plan
+        env:
+          PLAN: ${{ runner.temp }}/plan.json
+        run: echo "plan=$([ -f "$PLAN" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - if: steps.plan.outputs.plan == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-bot-plan-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/plan.json
+
+  verify:
+    needs: triage
+    if: needs.triage.outputs.plan == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions: {}
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Get bot code
+        env:
+          BOT_REPO: ${{ job.workflow_repository }}
+          BOT_SHA: ${{ job.workflow_sha }}
+        run: |
+          git init -q "$HOME/bot" && cd "$HOME/bot"
+          git fetch -q --depth 1 "https://github.com/$BOT_REPO" "$BOT_SHA" && git checkout -q FETCH_HEAD
+          echo "PYTHONPATH=$HOME/bot/src" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v4
+        with:
+          name: ci-bot-plan-${{ github.run_attempt }}
+          path: plan
+      - name: Prepare working copies (no code of the PR is executed here)
+        run: python -m project3.demo.verify prepare --plan plan/plan.json
+      - name: Re-run the failed CI step (inside container)
+        run: python -m project3.demo.verify run --plan plan/plan.json --out result.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ci-bot-result-${{ github.run_attempt }}
+          path: result.json
+
+  report:
+    needs: [triage, verify]
+    if: always() && needs.triage.outputs.plan == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Get bot code
+        env:
+          BOT_REPO: ${{ job.workflow_repository }}
+          BOT_SHA: ${{ job.workflow_sha }}
+        run: |
+          git init -q "$HOME/bot" && cd "$HOME/bot"
+          git fetch -q --depth 1 "https://github.com/$BOT_REPO" "$BOT_SHA" && git checkout -q FETCH_HEAD
+          echo "PYTHONPATH=$HOME/bot/src" >> "$GITHUB_ENV"
+      - uses: actions/download-artifact@v4
+        with:
+          name: ci-bot-plan-${{ github.run_attempt }}
+          path: plan
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: ci-bot-result-${{ github.run_attempt }}
+          path: res
+      - name: Write result into the bot comment
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          pip install -q requests==2.34.2
+          python -m project3.demo.verify report --plan plan/plan.json --result res/result.json --run-url "$RUN_URL"

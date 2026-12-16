@@ -1,0 +1,11 @@
+{
+ "release": "weights-v1",
+ "sha256": {
+  "classifier.pt": "2805f40c442ce409ce6976830b4e748337f30dfd1a9e4baf941f396c1a803dac",
+  "cause-lines.pt": "e4b67697a1c12635a27d1b906f9abcc3a801010938cb74d8cfb53c0167d75185"
+ },
+ "encoder": {
+  "repo": "microsoft/unixcoder-base",
+  "revision": "5604afdc964f6c53782a6813140ade5216b99006"
+ }
+}
