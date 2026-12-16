@@ -31,9 +31,9 @@ Open the **Triage** step of the run to see its messages. The most common reason 
 3. Re-run the **build** workflow, not **CI bot**.
 4. For PRs from forks, the bot [doesn't call Claude by default](guide/claude.md#pull-requests-from-forks).
 
-If the comment says *Agent chưa chạy được* (the agent could not run), the reason follows. Usually the token has expired or your Claude plan has reached its limit.
+If the comment says *The agent could not run*, the reason follows. Usually the token has expired or your Claude plan has reached its limit.
 
-## The comment says "Không chạy thử bản sửa"
+## The comment says "Fix not tested"
 
 This means the fix was not tested. See the [list of reasons](guide/verify-fix.mdx#when-the-bot-doesnt-test-the-fix).
 

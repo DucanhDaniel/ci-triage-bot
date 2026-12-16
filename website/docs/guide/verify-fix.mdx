@@ -14,9 +14,9 @@ When Claude suggests a fix, the bot applies it to a copy of the code and re-runs
 
 | Symbol | Meaning |
 |---|---|
-| ✅ chạy qua (passed) | The failing step passes with the fix, and the test files are unchanged. |
-| ❌ chưa qua (still failing) | The step still fails. The comment says whether tests, compilation or something else is the reason. |
-| ⚠️ không kết luận được (inconclusive) | A library could not be downloaded, a tool is missing, or the run took more than 12 minutes. |
+| ✅ passes | The failing step passes with the fix, and the test files are unchanged. |
+| ❌ still fails | The step still fails. The comment says whether tests, compilation or something else is the reason. |
+| ⚠️ inconclusive | A library could not be downloaded, a tool is missing, or the run took more than 12 minutes. |
 
 A ✅ only means that this step passed. Read the change before you apply it.
 
@@ -26,7 +26,7 @@ The bot runs the edited test twice. It must **pass** on the PR's code and **fail
 
 ## When the bot doesn't test the fix
 
-The bot only runs when it is sure of the command and the environment. Otherwise the comment says *Không chạy thử bản sửa* (fix not tested) with one of these reasons:
+The bot only runs when it is sure of the command and the environment. Otherwise the comment says *Fix not tested* with one of these reasons:
 
 | Reason | Example |
 |---|---|

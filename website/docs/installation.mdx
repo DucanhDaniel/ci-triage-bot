@@ -24,7 +24,17 @@ workflows: [Build, Lint, Integration tests]
 
 The names must match exactly. If your build file has no `name:` line, add one.
 
-## 3. Commit and push
+## 3. Choose the comment language
+
+The bot writes in Vietnamese by default. For English, also create `.github/ci-triage.json` on the default branch:
+
+```json title=".github/ci-triage.json"
+{
+  "language": "en"
+}
+```
+
+## 4. Commit and push
 
 The next time CI fails on a PR, the bot comments within a few minutes. You can [try it now with a PR that fails on purpose](try-it.md).
 
@@ -37,7 +47,7 @@ If your organization restricts external workflows, an admin must allow `DucanhDa
 | Reference | Meaning |
 |---|---|
 | `@v1` | Gets 1.x updates automatically. Right for most repositories. |
-| `@v1.0.0` | Stays on one version. |
+| `@v1.1.0` | Stays on one version. |
 | `@<full commit SHA>` | Never changes. A tag can be moved to another commit, a SHA can't. |
 
 See what changed on the [releases page](https://github.com/DucanhDaniel/ci-triage-bot/releases).

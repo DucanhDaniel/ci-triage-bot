@@ -41,3 +41,7 @@ npm start -- --locale vi   # tiếng Việt
 Trang tiếng Anh nằm ở `website/docs/`. Trang tiếng Việt nằm ở `website/i18n/vi/docusaurus-plugin-content-docs/current/`, cùng tên file. Khi sửa một trang, hãy sửa cả hai.
 
 Trang web tự cập nhật khi thay đổi vào nhánh `main`.
+
+## Câu chữ trong bình luận
+
+Câu bot đăng lên PR được viết bằng tiếng Việt trong code, bản tiếng Anh nằm ở `src/project3/demo/lang.py`. Test sẽ báo lỗi nếu thiếu bản dịch.

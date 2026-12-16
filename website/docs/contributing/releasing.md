@@ -11,8 +11,8 @@ For maintainers.
 3. Create the tag:
 
    ```bash
-   git tag v1.0.1
-   git push origin v1.0.1
+   git tag v1.1.1
+   git push origin v1.1.1
    ```
 
 The **Release** workflow runs the tests, downloads the model and checks its SHA-256, runs the model on a sample log, creates the GitHub release and then moves the `v1` tag to the new version. If any step fails, `v1` stays where it is.

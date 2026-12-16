@@ -12,14 +12,14 @@ import Shot from '@site/src/components/Shot';
 
 | Row | Meaning |
 |---|---|
-| **Loại lỗi** (failure type) | The type of failure, then its group and how to handle it. See [Failure types](../reference/error-types.md). |
-| **Độ tin cậy** (confidence) | The probability the model gives this type, then a verdict: *đủ tin cậy* (confident) or *chưa đủ tin cậy* (not confident). |
-| **Người xử lý** (assignee) | Who should look at the failure, and why they were chosen. |
-| **Job / bước lỗi** (job / step) | The GitHub Actions job and step that failed. |
+| **Failure type** | The type of failure, then its group and how to handle it. See [Failure types](../reference/error-types.md). |
+| **Confidence** | The probability the model gives this type, then a verdict: *confident* or *not confident*. |
+| **Assignee** | Who should look at the failure, and why they were chosen. |
+| **Failed job / step** | The GitHub Actions job and step that failed. |
 
 ### When the bot is not confident
 
-The model makes 5 predictions on the same log. If they are spread over several types, the bot says *chưa đủ tin cậy — nên có người xem lại* (not confident, someone should check). It says the same when the failing step is a PR formality, such as a title or changelog check, because that is not a build failure.
+The model makes 5 predictions on the same log. If they are spread over several types, the bot says *not confident, someone should check*. It says the same when the failing step is a PR formality, such as a title or changelog check, because that is not a build failure.
 
 Trust this verdict more than the probability. The model can give a high probability even for a log it has never seen anything like.
 
@@ -47,9 +47,9 @@ This collapsed section holds a description of the failure and the relevant log e
 
 ## Sections that need Claude
 
-- **Nguyên nhân** (root cause) and **Cách sửa đề xuất** (suggested fix).
-- **Chạy thử bản sửa** (fix test): see [Test the fix](verify-fix.mdx).
-- **File nghi ngờ** (suspected files): up to 5 files, with reasons. The line numbers come from AI and can be off.
+- **Root cause** and **Suggested fix**.
+- **Fix test**: see [Test the fix](verify-fix.mdx).
+- **Suspected files**: up to 5 files, with reasons. The line numbers come from AI and can be off.
 - A suggestion on the line itself, in the *Files changed* tab, with GitHub's *Apply suggestion* button:
 
 <Shot name="suggestion" />

@@ -39,3 +39,7 @@ npm start -- --locale vi   # Vietnamese
 ```
 
 English pages are in `website/docs/`. Vietnamese pages are in `website/i18n/vi/docusaurus-plugin-content-docs/current/`, with the same file names. Update both when you change a page. The site is rebuilt when changes reach `main`.
+
+## Comment text
+
+Text that the bot posts is written in Vietnamese in the code and translated in `src/project3/demo/lang.py`. The tests fail if a translation is missing.

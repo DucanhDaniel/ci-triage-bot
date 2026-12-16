@@ -21,7 +21,7 @@ Rút gọn từ [một bình luận thật](https://github.com/DucanhDaniel/Scho
 >
 > **Nguyên nhân:** `deleteStudent` (dòng 53) được sửa để trả về chuỗi "StudentId not found!" thay vì ném `RuntimeException`. Test `deletingUnknownStudentFails` vẫn yêu cầu ném ngoại lệ nên thất bại.
 >
-> **Chạy thử bản sửa:** ✅ chạy qua bước `Maven Verify` · 21 giây
+> **Chạy thử bản sửa:** ✅ chạy qua bước `Maven Verify`
 
 ## Cài đặt
 

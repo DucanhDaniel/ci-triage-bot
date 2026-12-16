@@ -20,7 +20,7 @@ Macro-F1 is the average score across failure types, with each type counting equa
 
 **Unfamiliar logs are much harder.** On 73 runs that the rules could not label and a person labeled instead, the model was right about **4 times out of 10**.
 
-So pay attention to the *chưa đủ tin cậy* (not confident) verdict in the comment.
+So pay attention to the *not confident* verdict in the comment.
 
 ## What the bot can't do yet
 

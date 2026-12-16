@@ -19,7 +19,7 @@ const TEXT = {
     file: <>Add this file to your default branch and replace <code>Build</code> with the name of your workflow. You don't need a server, a secret or any change in Settings.</>,
     remove: 'To uninstall the bot, delete the file.',
     realTitle: 'On a real pull request',
-    real: 'A change made the method return a message instead of throwing an exception, so a test failed. The bot explains why and puts the fix on that line. The comments here are in Vietnamese, the default language.',
+    real: 'A change made the method return a message instead of throwing an exception, so a test failed. The bot explains why and puts the fix on that line.',
     claudeTitle: 'Useful right away, better with Claude',
     claude: 'Classification uses a dedicated model that runs on GitHub Actions. Add your Claude token and the bot also reads the code to find the root cause.',
     columns: ['What the bot does', 'By default', 'With Claude'],

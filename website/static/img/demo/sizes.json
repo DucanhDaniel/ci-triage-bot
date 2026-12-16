@@ -1,21 +1,41 @@
 {
-  "comment-test": [
+  "en/comment-test": [
     736,
-    1090
+    1050
   ],
-  "comment-compile": [
+  "en/comment-compile": [
     736,
-    1079
+    1196
   ],
-  "suggestion": [
+  "en/suggestion": [
     696,
     335
   ],
-  "log-lines": [
+  "en/log-lines": [
     702,
     139
   ],
-  "run-jobs": [
+  "en/run-jobs": [
+    832,
+    238
+  ],
+  "vi/comment-test": [
+    736,
+    1090
+  ],
+  "vi/comment-compile": [
+    736,
+    1079
+  ],
+  "vi/suggestion": [
+    696,
+    335
+  ],
+  "vi/log-lines": [
+    702,
+    139
+  ],
+  "vi/run-jobs": [
     832,
     238
   ]

@@ -43,8 +43,6 @@ jobs:
 
 To apply this to a PR that is already failing, [re-run the build workflow](../try-it.md#run-again-after-changing-the-configuration).
 
-To get the explanation in English, set [`language`](../configuration/ci-triage-json.mdx) to `en`.
-
 ## Use an API key instead
 
 If you have a pay-as-you-go API key, save it as a secret and pass it as `anthropic_api_key`:
