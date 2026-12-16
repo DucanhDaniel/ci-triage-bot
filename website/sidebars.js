@@ -15,7 +15,7 @@ const sidebars = {
       type: 'category',
       label: 'Tham khảo',
       collapsed: false,
-      items: ['reference/error-types', 'reference/how-it-works', 'reference/accuracy'],
+      items: ['reference/error-types', 'reference/how-it-works', 'reference/retraining', 'reference/accuracy'],
     },
     'security',
     'troubleshooting',

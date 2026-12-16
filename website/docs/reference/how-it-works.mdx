@@ -2,7 +2,11 @@
 sidebar_label: Cách hoạt động
 ---
 
+import {Architecture} from '@site/src/components/Diagram';
+
 # Cách hoạt động
+
+<Architecture />
 
 ## Từ lúc build lỗi đến lúc có bình luận
 
@@ -24,7 +28,7 @@ Mô hình được huấn luyện tiếp từ [UniXcoder](https://huggingface.co
 
 Một mô hình thứ hai chọn những dòng log thể hiện nguyên nhân.
 
-Bot đi kèm bản mô hình cố định, không học từ log trong repo của bạn. Khi có mô hình mới, nó được phát hành cùng một phiên bản mới của bot.
+Bot đi kèm bản mô hình cố định, không học từ log trong repo của bạn. Khi có mô hình mới, nó được phát hành cùng một phiên bản mới của bot. [Vòng học lại](retraining.mdx) đang được thử nghiệm riêng.
 
 ## Vì sao dùng cả mô hình riêng và Claude
 

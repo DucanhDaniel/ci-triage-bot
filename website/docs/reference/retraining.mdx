@@ -1,0 +1,41 @@
+---
+sidebar_label: Vòng học lại
+---
+
+import {Retraining} from '@site/src/components/Diagram';
+
+# Vòng học lại
+
+<Retraining />
+
+:::info Đang thử nghiệm
+Bản v1 dùng một mô hình cố định và **không** học từ repo của bạn. Vòng này đang chạy thử ở [một repo riêng](https://github.com/DucanhDaniel/jsoup), vì bước huấn luyện cần GPU mà GitHub Actions không có.
+:::
+
+## Vì sao cần học lại
+
+Công cụ build, thư viện và cách viết log thay đổi liên tục. Bảng dưới đo tỉ lệ đoán đúng loại lỗi trên dữ liệu năm 2026, mỗi tháng 4.000 lần chạy lỗi. Đáp án do bộ quy tắc gán.
+
+| Cách làm | Tháng 9 | Tháng 10 |
+|---|---|---|
+| Chỉ học một lần, bằng dữ liệu tháng 7 | 88,8% | 86,9% |
+| Học tiếp mỗi tháng, kèm một phần dữ liệu cũ | 95,2% | 95,8% |
+| Huấn luyện lại từ đầu mỗi tháng | 94,2% | 95,9% |
+
+Học tiếp cho kết quả ngang với huấn luyện lại từ đầu, nhưng tốn ít thời gian GPU hơn. Chạy lại cùng một cách có thể lệch khoảng 2 điểm, nên hai dòng cuối không khác nhau đáng kể.
+
+## Các bước
+
+1. **Bot phân loại lỗi** và bình luận vào PR như bình thường.
+2. **Người sửa xác nhận.** Khi PR đóng, bot đăng danh sách loại lỗi và tích sẵn loại nó đã đoán. Người sửa giữ nguyên hoặc chọn loại khác.
+3. **Gom lỗi mới mỗi tháng.** Chỉ lấy những lần lỗi cũ hơn 7 ngày, để người sửa kịp xác nhận. Nếu không ai xác nhận, bot dùng nhãn của bộ quy tắc.
+4. **Kiểm tra số lượng.** Mặc định cần ít nhất 50 lần lỗi có nhãn. Chưa đủ thì chờ tháng sau.
+5. **Học tiếp** từ mô hình đang dùng, trên lỗi mới cộng với 10% dữ liệu của mỗi tháng cũ. Phần dữ liệu cũ giúp mô hình không quên những loại lỗi ít gặp.
+6. **So với mô hình cũ** trên hai tập mà cả hai chưa học: những lỗi mới được giữ riêng, và một tập cố định gồm 1.500 lần lỗi cũ.
+7. **Mở PR cập nhật** kèm bảng so sánh. PR ghi rõ mô hình mới có kém hơn mô hình cũ ở tập nào không.
+8. **Người duyệt merge.** Mô hình chỉ đổi sau bước này.
+
+## Giới hạn
+
+- Với ít lỗi mới, phép so sánh ở bước 6 chỉ loại được mô hình kém đi rõ rệt. Ở lần chạy thử với 154 lỗi mới, chênh lệch giữa hai mô hình gần như bằng 0.
+- Nhãn của bộ quy tắc có thể sai, nên xác nhận của người sửa luôn được ưu tiên.

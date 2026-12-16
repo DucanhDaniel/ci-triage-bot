@@ -19,6 +19,8 @@
   --ifm-navbar-shadow: none;
   --ifm-footer-background-color: transparent;
   --card: #fff;
+  --soft: #f1f5f6;
+  --line-strong: #b4c4c8;
   --line: #d9e1e3;
   --muted: #56666a;
   --good: #1b6e3c;
@@ -35,6 +37,8 @@ html[data-theme='dark'] {
   --ifm-background-color: #11191b;
   --ifm-background-surface-color: #11191b;
   --card: #11191b;
+  --soft: #182326;
+  --line-strong: #3f5257;
   --line: #2a373a;
   --muted: #9db0b4;
   --good: #7ad19a;

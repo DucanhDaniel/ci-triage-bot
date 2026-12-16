@@ -3,6 +3,7 @@ import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
 import Example from '@site/src/components/Example';
 import HomeDemo from '@site/src/components/HomeDemo';
+import {Architecture, Retraining} from '@site/src/components/Diagram';
 import styles from './index.module.css';
 
 const ROWS = [
@@ -67,6 +68,26 @@ export default function Home() {
             </table>
           </div>
           <p><Link to="/docs/guide/claude">Cách bật Claude</Link></p>
+        </section>
+
+        <section>
+          <h2>Từ log đến bình luận</h2>
+          <p className={styles.lead}>
+            Bot chia việc thành ba job. Job giữ secret không bao giờ chạy code của pull request, còn job chạy code đó không có
+            gì để lộ.
+          </p>
+          <Architecture />
+          <p><Link to="/docs/reference/how-it-works">Cách hoạt động</Link></p>
+        </section>
+
+        <section>
+          <h2>Học lại từ những lỗi mới</h2>
+          <p className={styles.lead}>
+            Log CI thay đổi theo thời gian, nên mô hình học một lần sẽ kém dần. Vòng học lại dùng chính xác nhận của người sửa
+            lỗi, và mô hình chỉ đổi khi có người duyệt.
+          </p>
+          <Retraining />
+          <p><Link to="/docs/reference/retraining">Vòng học lại</Link></p>
         </section>
 
         <section className={styles.two}>

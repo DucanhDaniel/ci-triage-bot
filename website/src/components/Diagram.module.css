@@ -1,0 +1,17 @@
+.figure { margin: 1.5rem 0 2rem; }
+.figure figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 0.6rem; }
+.scroll { overflow-x: auto; }
+.scroll svg { display: block; width: 100%; min-width: 760px; height: auto; font-family: var(--ifm-font-family-base); }
+.zone { fill: var(--soft); }
+.zoneName { fill: var(--ifm-font-color-base); font-size: 14px; font-weight: 600; }
+.job { fill: none; stroke: var(--line-strong); }
+.jobName { fill: var(--muted); font-size: 12.5px; }
+.box { fill: var(--card); stroke: var(--line-strong); stroke-width: 1.5; }
+.title { fill: var(--ifm-font-color-base); font-size: 14.5px; font-weight: 600; text-anchor: middle; }
+.sub { fill: var(--muted); font-size: 12.5px; text-anchor: middle; }
+.note { fill: var(--muted); font-size: 12.5px; }
+.arrow { fill: none; stroke: var(--muted); stroke-width: 1.6; }
+.head { fill: var(--muted); }
+.model .box { fill: var(--ifm-color-primary); stroke: var(--ifm-color-primary); }
+.model .title, .model .sub { fill: var(--card); }
+.optional .box { stroke: var(--ifm-color-primary); stroke-dasharray: 5 4; }
