@@ -1,0 +1,31 @@
+.demo { margin: 0; min-width: 0; }
+.log {
+  background: #10201f;
+  color: #a9bcbf;
+  font: 0.75rem/1.75 var(--ifm-font-family-monospace);
+  padding: 1rem 0 2.4rem;
+  border-radius: 10px;
+  overflow-x: auto;
+}
+.log div { padding: 0 1rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.log .hit { background: #4a2320; color: #ffd2cd; box-shadow: inset 3px 0 #ff7a70; }
+.comment {
+  position: relative;
+  margin: -1.4rem 1rem 0;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 1rem 1.2rem;
+  box-shadow: 0 10px 30px rgb(12 40 46 / 14%);
+}
+.head { font-weight: 600; margin-bottom: 0.6rem; }
+.comment dl { display: grid; grid-template-columns: 8.5rem 1fr; gap: 0.5rem 1rem; margin: 0; font-size: 0.9rem; }
+.comment dt { color: var(--muted); font-weight: 400; }
+.comment dd { margin: 0; min-width: 0; }
+.ok { color: var(--good); font-weight: 500; }
+.demo figcaption { margin: 0.9rem 1rem 0; font-size: 0.85rem; color: var(--muted); }
+@media (max-width: 560px) {
+  .comment { margin-inline: 0.5rem; }
+  .comment dl { grid-template-columns: 1fr; gap: 0.1rem; }
+  .comment dd { margin-bottom: 0.6rem; }
+}

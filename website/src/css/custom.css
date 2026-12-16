@@ -1,0 +1,51 @@
+@import '@fontsource/be-vietnam-pro/400.css';
+@import '@fontsource/be-vietnam-pro/500.css';
+@import '@fontsource/be-vietnam-pro/600.css';
+@import '@fontsource/be-vietnam-pro/700.css';
+@import '@fontsource/jetbrains-mono/400.css';
+
+:root {
+  --ifm-font-family-base: 'Be Vietnam Pro', system-ui, sans-serif;
+  --ifm-font-family-monospace: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  --ifm-color-primary: #0f5d6b;
+  --ifm-color-primary-dark: #0e5460;
+  --ifm-color-primary-darker: #0d4f5b;
+  --ifm-color-primary-darkest: #0a414b;
+  --ifm-color-primary-light: #116676;
+  --ifm-color-primary-lighter: #116b7b;
+  --ifm-color-primary-lightest: #147a8d;
+  --ifm-code-font-size: 88%;
+  --ifm-heading-font-weight: 600;
+  --ifm-navbar-shadow: none;
+  --ifm-footer-background-color: transparent;
+  --card: #fff;
+  --line: #d9e1e3;
+  --muted: #56666a;
+  --good: #1b6e3c;
+  --docusaurus-highlighted-code-line-bg: #dcebee;
+}
+html[data-theme='dark'] {
+  --ifm-color-primary: #6cc4d0;
+  --ifm-color-primary-dark: #52b9c7;
+  --ifm-color-primary-darker: #45b4c2;
+  --ifm-color-primary-darkest: #3598a5;
+  --ifm-color-primary-light: #86cfd9;
+  --ifm-color-primary-lighter: #93d4de;
+  --ifm-color-primary-lightest: #bae4ea;
+  --ifm-background-color: #11191b;
+  --ifm-background-surface-color: #11191b;
+  --card: #11191b;
+  --line: #2a373a;
+  --muted: #9db0b4;
+  --good: #7ad19a;
+  --docusaurus-highlighted-code-line-bg: #22363a;
+}
+.navbar { border-bottom: 1px solid var(--line); }
+.footer { border-top: 1px solid var(--line); }
+.markdown h1:first-child { --ifm-h1-font-size: 2.3rem; }
+.markdown > h2 { --ifm-h2-font-size: 1.65rem; }
+.markdown > h3 { --ifm-h3-font-size: 1.2rem; }
+.markdown table { display: table; width: 100%; }
+.markdown td, .markdown th { vertical-align: top; text-align: left; }
+.markdown table code { white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 700px) { .markdown table { display: block; overflow-x: auto; } }

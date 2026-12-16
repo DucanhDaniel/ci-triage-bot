@@ -2,7 +2,7 @@
 name: CI bot
 on:
   workflow_run:
-    workflows: [Build]   # ← sửa thành tên (dòng `name:`) của workflow build trong repo
+    workflows: [Build]   # ← đổi thành tên workflow build
     types: [completed]
 permissions:
   actions: read          # đọc log của lần chạy lỗi

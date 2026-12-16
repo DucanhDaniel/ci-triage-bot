@@ -1,0 +1,47 @@
+---
+sidebar_label: Cài đặt
+---
+
+import Example from '@site/src/components/Example';
+
+# Cài đặt
+
+Bạn cần quyền ghi vào nhánh mặc định của repo. Không cần máy chủ, secret hay chỉnh Settings.
+
+## 1. Thêm file workflow
+
+Tạo file `.github/workflows/ci-bot.yml` trên **nhánh mặc định**:
+
+<Example file="ci-bot.yml" path=".github/workflows/ci-bot.yml" />
+
+## 2. Sửa tên workflow
+
+Đổi `Build` thành đúng tên ở dòng `name:` trong file workflow build của bạn. Có nhiều workflow thì liệt kê hết:
+
+```yaml
+workflows: [Build, Lint, Integration tests]
+```
+
+Tên phải khớp từng ký tự. Nếu file build không có dòng `name:`, hãy thêm vào.
+
+## 3. Commit và push
+
+Từ lần tiếp theo CI của một PR bị lỗi, bot sẽ bình luận sau vài phút. Bạn có thể [thử ngay bằng một PR lỗi cố ý](try-it.md).
+
+:::note Repo thuộc tổ chức
+Nếu tổ chức giới hạn workflow bên ngoài, quản trị viên cần cho phép `DucanhDaniel/ci-triage-bot` trong **Settings → Actions → General**.
+:::
+
+## Chọn phiên bản
+
+| Cách ghi | Ý nghĩa |
+|---|---|
+| `@v1` | Tự nhận các bản cập nhật 1.x. Phù hợp với đa số repo. |
+| `@v1.0.0` | Cố định một bản. |
+| `@<mã commit đầy đủ>` | Cố định tuyệt đối, vì tag có thể bị chuyển sang commit khác. |
+
+Xem các thay đổi ở [trang phiên bản](https://github.com/DucanhDaniel/ci-triage-bot/releases).
+
+## Gỡ bot
+
+Xóa `.github/workflows/ci-bot.yml`. Nếu đã dùng các tính năng thêm, xóa cả `ci-bot-fix.yml`, `.github/ci-triage.json` và secret `CLAUDE_CODE_OAUTH_TOKEN`.

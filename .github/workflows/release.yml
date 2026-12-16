@@ -1,6 +1,6 @@
 name: Release
 # Đẩy tag vX.Y.Z -> chạy test + thử mô hình thật -> tạo GitHub Release -> chuyển tag vX sang bản này.
-# Các repo dùng `@vX` nhận bản mới ở lần chạy kế tiếp. Xem RELEASING.md.
+# Các repo dùng `@vX` nhận bản mới ở lần chạy kế tiếp. Xem website/docs/contributing/releasing.md.
 on:
   push:
     tags: ['v[0-9]+.[0-9]+.[0-9]+']

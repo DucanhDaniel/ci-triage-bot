@@ -1,0 +1,21 @@
+---
+sidebar_label: ci-triage.json
+---
+
+import Example from '@site/src/components/Example';
+
+# ci-triage.json
+
+File tùy chọn, đặt ở `.github/ci-triage.json` trên nhánh mặc định. Chỉ giữ lại những mục bạn cần:
+
+<Example file="ci-triage.json" path=".github/ci-triage.json" />
+
+| Mục | Ý nghĩa | Mặc định |
+|---|---|---|
+| `mention` | Nhắc tên (@) người xử lý nếu họ có quyền trong repo | `true` |
+| `ci` | Tên đăng nhập GitHub của người phụ trách cấu hình CI, dùng khi không tìm được người sửa file workflow gần nhất | không có |
+| `infra` | Tên đăng nhập của người trực hạ tầng | không có |
+| `language` | Ngôn ngữ phần nguyên nhân và cách sửa: `vi` hoặc `en` | `vi` |
+| `agent_on_forks` | Cho Claude đọc PR từ fork. Xem [rủi ro](../guide/claude.md#pull-request-từ-fork) | `false` |
+
+Ghi tên đăng nhập không kèm dấu `@`. File phải là JSON hợp lệ, nếu không bot dùng giá trị mặc định cho mọi mục.

@@ -1,0 +1,30 @@
+.page { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 1.25rem 5rem; }
+.page h2 { font-size: 1.7rem; letter-spacing: -0.01em; text-wrap: balance; }
+.page section { padding-top: 5rem; }
+.page .hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 3.5rem;
+  align-items: center;
+  padding-top: 4rem;
+}
+.hero h1 { font-size: clamp(2rem, 3.7vw, 2.9rem); line-height: 1.15; letter-spacing: -0.025em; text-wrap: balance; }
+.hero p { font-size: 1.1rem; color: var(--muted); max-width: 34rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.8rem; }
+.install { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 3.5rem; align-items: start; }
+.lead { max-width: 44rem; }
+.scroll { overflow-x: auto; }
+.compare { display: table; width: 100%; }
+.compare thead, .compare tr, .compare tbody tr:nth-child(2n) { background: none; border: 0; border-bottom: 1px solid var(--line); }
+.compare th, .compare td { border: 0; padding: 0.8rem 1rem 0.8rem 0; text-align: left; }
+.compare tbody th { font-weight: 400; }
+.compare td, .compare thead th:not(:first-child) { width: 8rem; }
+.yes { color: var(--good); font-weight: 600; }
+.no { color: var(--muted); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; }
+@media (max-width: 900px) {
+  .page .hero, .install, .two { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .page .hero { padding-top: 2.5rem; }
+  .page section { padding-top: 3.5rem; }
+  .compare td, .compare thead th:not(:first-child) { width: 5.5rem; }
+}
