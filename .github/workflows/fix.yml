@@ -11,7 +11,8 @@ jobs:
     if: >-
       github.event.issue.pull_request && github.event.comment.user.type == 'Bot'
       && contains(github.event.comment.body, 'p3-ci-triage')
-      && contains(github.event.comment.body, '- [x] **Tạo pull request sửa lỗi**')
+      && (contains(github.event.comment.body, '- [x] **Tạo pull request sửa lỗi**')
+        || contains(github.event.comment.body, '- [x] **Create a fix pull request**'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

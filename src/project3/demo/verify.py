@@ -22,6 +22,8 @@ import sys
 import time
 from pathlib import Path
 
+from .lang import Msg
+
 VERIFY = "<!-- p3-verify -->"  # chỗ điền kết quả trong bình luận
 DEFAULT_JAVA = "17"            # Java mặc định của runner ubuntu-latest khi workflow không có setup-java
 RUN_TIMEOUT = 12 * 60          # giây cho mỗi lượt chạy (như bản cũ)
@@ -39,7 +41,10 @@ COMPILE_FAIL = re.compile(r"COMPILATION ERROR|Compilation failed; see the compil
 
 
 class Skip(Exception):
-    """Không xác định được cách chạy lại bước lỗi; nội dung là lý do hiển thị cho người dùng."""
+    """Không xác định được cách chạy lại bước lỗi; nội dung là lý do hiển thị cho người dùng (dịch được)."""
+    def __init__(self, tpl: str, **kw):
+        self.msg = Msg(tpl, **kw)
+        super().__init__(self.msg)
 
 
 # ---------------------------------------------------------------- kế hoạch
@@ -63,12 +68,12 @@ def matrix_value(expr: str, job: dict, shown: list) -> str:
     m = re.fullmatch(r"\$\{\{\s*matrix\.([\w-]+)\s*\}\}", str(expr).strip())
     vals = ((job.get("strategy") or {}).get("matrix") or {}).get(m.group(1)) if m else None
     if not isinstance(vals, list):
-        raise Skip(f"không xác định được giá trị `{expr}`")
+        raise Skip("không xác định được giá trị `{x}`", x=expr)
     vals = [str(v) for v in vals]
     hit = vals if len(vals) == 1 else [
         v for v in vals if shown and all(re.search(rf"(?<![\w.]){re.escape(v)}(?![\w.])", n) for n in shown)]
     if len(hit) != 1:
-        raise Skip(f"không xác định được giá trị `{expr}`")
+        raise Skip("không xác định được giá trị `{x}`", x=expr)
     return hit[0]
 
 
@@ -87,7 +92,7 @@ def java_version(job: dict, until: dict, shown: list) -> str:
         v = matrix_value(v, job, shown) if EXPR in v else v
         m = re.match(r"(?:1\.)?(\d+)", v)
         if not m:
-            raise Skip(f"không hiểu phiên bản Java `{v}`")
+            raise Skip("không hiểu phiên bản Java `{x}`", x=v)
         java = m.group(1)
     return java
 
@@ -106,17 +111,17 @@ def find_command(wf: dict, failed_steps: str, failed_jobs: list) -> dict:
     out = []
     for job, step, shown in found:
         if not step.get("run"):
-            raise Skip(f"bước `{step_name(step)}` là một action, không phải lệnh")
+            raise Skip("bước `{x}` là một action, không phải lệnh", x=step_name(step))
         runs_on = str(job.get("runs-on") or "")
         runs_on = matrix_value(runs_on, job, shown) if EXPR in runs_on else runs_on
         if "ubuntu" not in runs_on:
-            raise Skip(f"job chạy trên `{runs_on}`, chỉ chạy thử được job Ubuntu")
+            raise Skip("job chạy trên `{x}`, chỉ chạy thử được job Ubuntu", x=runs_on)
         if job.get("container") or job.get("services"):
             raise Skip("job dùng container hoặc service riêng")
         dfl = [((x.get("defaults") or {}).get("run") or {}) for x in (job, wf)]
         pick = lambda k: step.get(k) or dfl[0].get(k) or dfl[1].get(k)
         if pick("shell") and str(pick("shell")).split()[0] not in ("bash", "sh"):
-            raise Skip(f"bước lỗi dùng shell `{pick('shell')}`")
+            raise Skip("bước lỗi dùng shell `{x}`", x=pick("shell"))
         env = {**(wf.get("env") or {}), **(job.get("env") or {}), **(step.get("env") or {})}
         cwd, cmd = pick("working-directory"), str(step["run"])
         if EXPR in cmd or EXPR in str(cwd or "") or any(EXPR in str(v) for v in env.values()):
@@ -243,43 +248,47 @@ def run_one(p: dict, work: Path, name: str) -> dict:
 
 
 # ---------------------------------------------------------------- báo cáo
-UNSURE = {"infra": f"lỗi tải thư viện (đã thử {ATTEMPTS} lần); có thể chạy lại job sau",
-          "env": "container chạy thử thiếu công cụ mà máy CI có sẵn", "timeout": f"quá {RUN_TIMEOUT // 60} phút"}
+def unsure(status: str) -> Msg | None:
+    """Câu "không kết luận được" cho lỗi tải / thiếu công cụ / hết giờ; None nếu lượt chạy có kết luận."""
+    return {"infra": Msg("⚠️ Không kết luận được: lỗi tải thư viện (đã thử {n} lần); có thể chạy lại job sau.", n=ATTEMPTS),
+            "env": Msg("⚠️ Không kết luận được: container chạy thử thiếu công cụ mà máy CI có sẵn."),
+            "timeout": Msg("⚠️ Không kết luận được: quá {n} phút.", n=RUN_TIMEOUT // 60)}.get(status)
 
 
-def render(step: str, res: dict, url: str) -> str:
+def render(step: str, res: dict, url: str, lang: str = "vi") -> str:
+    t = lambda tpl, **kw: Msg(tpl, **kw).to(lang)
     clean = lambda s: s.replace("```", "'''").replace("<!--", "<!_-")[:300]
-    log = lambda r, t: (f"<details><summary>{t}</summary>\n\n```\n" + "\n".join(clean(l) for l in (r["key"] or r["tail"]))
-                        + "\n```\n</details>")
-    unsure = lambda r: f"⚠️ Không kết luận được: {UNSURE[r['status']]}."
+    log = lambda r, title: (f"<details><summary>{title}</summary>\n\n```\n" + "\n".join(clean(l) for l in (r["key"] or r["tail"]))
+                            + "\n```\n</details>")
     parts = []
     if "A" in res:
         r = res["A"]
-        head = (f"✅ Bản sửa code **chạy qua** bước `{step}`" if r["status"] == "pass" else unsure(r)
-                if r["status"] in UNSURE else f"❌ Bản sửa code **chưa qua** bước `{step}` ({r['status']})")
-        parts.append(f"{head} · {r['seconds']} giây · test giữ nguyên bản gốc\n\n" + log(r, "Log chạy thử (test gốc)"))
+        head = (Msg("✅ Bản sửa code **chạy qua** bước `{step}`", step=step) if r["status"] == "pass" else unsure(r["status"])
+                or Msg("❌ Bản sửa code **chưa qua** bước `{step}` ({status})", step=step, status=r["status"]))
+        parts.append(f"{head.to(lang)} · {t('{s} giây · test giữ nguyên bản gốc', s=r['seconds'])}\n\n"
+                     + log(r, t("Log chạy thử (test gốc)")))
     if "B" in res:  # 25/11: fail-to-pass cho test đã sửa (SWE-bench / SWT-bench)
         b, c = res["B"], res.get("C")
-        if b["status"] in UNSURE:
-            v = unsure(b)
+        if unsure(b["status"]):
+            v = unsure(b["status"]).to(lang)
         elif b["status"] != "pass":
-            v = f"❌ Test đã sửa **vẫn fail** trên code của PR (+ bản sửa) ({b['status']})."
+            v = t("❌ Test đã sửa **vẫn fail** trên code của PR (+ bản sửa) ({status}).", status=b["status"])
         elif c is None:
-            v = "⚠️ Test đã sửa pass trên code của PR; không lấy được code trước PR để kiểm tra fail-to-pass."
+            v = t("⚠️ Test đã sửa pass trên code của PR; không lấy được code trước PR để kiểm tra fail-to-pass.")
         elif c["status"] not in ("pass", "test_fail", "compile_fail"):
-            v = (f"⚠️ Test đã sửa pass trên code của PR; trên code trước PR không chạy được ({c['status']}) "
-                 "nên chưa kết luận được fail-to-pass.")
+            v = t("⚠️ Test đã sửa pass trên code của PR; trên code trước PR không chạy được ({status}) nên chưa kết luận được "
+                  "fail-to-pass.", status=c["status"])
         elif c["status"] != "pass":
-            v = ("✅ Test đã sửa đạt **fail-to-pass**: fail trên code trước PR, pass trên code của PR → test "
-                 "kiểm tra đúng hành vi mới. Người duyệt vẫn cần xác nhận hành vi mới là đúng ý.")
+            v = t("✅ Test đã sửa đạt **fail-to-pass**: fail trên code trước PR, pass trên code của PR → test kiểm tra đúng hành "
+                  "vi mới. Người duyệt vẫn cần xác nhận hành vi mới là đúng ý.")
         else:
-            v = ("⚠️ Test đã sửa **pass cả trên code trước PR** → không còn phân biệt hành vi cũ / mới, "
-                 "có thể đã bị làm yếu. Không nên áp.")
-        parts.append(f"**Kiểm tra test đã sửa:** {v}\n\n" + log(b, "Log: code của PR + test đã sửa")
-                     + ("\n\n" + log(c, "Log: code trước PR + test đã sửa") if c else ""))
+            v = t("⚠️ Test đã sửa **pass cả trên code trước PR** → không còn phân biệt hành vi cũ / mới, có thể đã bị làm yếu. "
+                  "Không nên áp.")
+        parts.append(t("**Kiểm tra test đã sửa:** {x}", x=v) + "\n\n" + log(b, t("Log: code của PR + test đã sửa"))
+                     + ("\n\n" + log(c, t("Log: code trước PR + test đã sửa")) if c else ""))
     link = f"[log]({url})"
-    return ("\n\n".join(parts) + f"\n\n<sub>Chạy trên máy riêng không có secret · {link}</sub>" if parts
-            else f"⚠️ Không chạy thử được ({link}).")
+    return ("\n\n".join(parts) + f"\n\n<sub>{t('Chạy trên máy riêng không có secret')} · {link}</sub>" if parts
+            else t("⚠️ Không chạy thử được ({link}).", link=link))
 
 
 def fill(body: str, text: str) -> str:
@@ -293,7 +302,8 @@ def report(p: dict, res: dict, url: str) -> None:
     if not cs:
         print("không thấy bình luận cần điền")
         return
-    api("PATCH", f"/repos/{p['repo']}/issues/comments/{cs[-1]['id']}", body=fill(cs[-1]["body"], render(p["step"], res, url)))
+    text = render(p["step"], res, url, p.get("lang", "vi"))
+    api("PATCH", f"/repos/{p['repo']}/issues/comments/{cs[-1]['id']}", body=fill(cs[-1]["body"], text))
     print("đã điền kết quả")
 
 

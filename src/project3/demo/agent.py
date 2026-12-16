@@ -14,6 +14,8 @@ import subprocess
 import time
 from pathlib import Path
 
+from .lang import Msg
+
 WS = Path(os.environ.get("P3_AGENT_WS", r"D:\projects\project3\data\demo_ws"))  # đường dẫn ngắn: Windows giới hạn 260 ký tự
 CACHE = Path(os.environ.get("P3_REPO_CACHE", r"D:\projects\project3\data\demo_repos"))  # kho git giữ lại giữa các lần
 MODEL = os.environ.get("P3_AGENT_MODEL", "claude-opus-5-5")
@@ -213,7 +215,7 @@ def call(ws: Path, prompt: str, backend: str = None) -> dict:
     try:
         res = json.loads(p.stdout)
     except json.JSONDecodeError:
-        return {"error": f"Claude Code không trả JSON (mã {p.returncode}): {(p.stderr or p.stdout)[-400:]}"}
+        return {"error": Msg("Claude Code không trả JSON (mã {code}): {x}", code=p.returncode, x=(p.stderr or p.stdout)[-400:])}
     u = res.get("usage", {})
     out = {"answer": res.get("structured_output"), "turns": res.get("num_turns"),
            "in_tok": u.get("input_tokens", 0) + u.get("cache_read_input_tokens", 0)
@@ -227,10 +229,10 @@ def run(o: dict, prompt: str, gh) -> dict:
     """o: kết quả phân loại (cần repo, run_id, head_sha, event); prompt: predict.agent_input(o).
     -> {"answer": đầu ra theo SCHEMA hoặc None, "error", "seconds", "clone_seconds", "turns", "in_tok", "out_tok"}."""
     if not prompt:
-        return {"error": "Chưa có dòng nguyên nhân (Colab chưa nạp mô hình dòng nguyên nhân?)."}
+        return {"error": Msg("Chưa có dòng nguyên nhân (Colab chưa nạp mô hình dòng nguyên nhân?).")}
     repo, sha = o["repo"], o.get("head_sha")
     if not sha:
-        return {"error": "Không biết commit của lần chạy."}
+        return {"error": Msg("Không biết commit của lần chạy.")}
     ws = WS / str(o["run_id"])
     t0 = time.time()
     try:

@@ -1,12 +1,15 @@
 """Bot phân tích CI: phần không cần mô hình, không gọi mạng (16/12/2026)."""
+import ast
 import base64
 import gzip
 import json
+import re
+import string
 from pathlib import Path
 
 import pytest
 
-from project3.demo import agent, bot, verify
+from project3.demo import agent, bot, catalog, lang, verify
 from project3.demo.predict import preprocess
 
 WF = """
@@ -140,9 +143,10 @@ def test_bot_comments_per_workflow_and_pages():
     assert [c["id"] for c in bot.bot_comments(gh, "o/r", 1, "Build")] == [100, 101]
 
 
-def test_fix_refuses_comment_not_from_bot():
+@pytest.mark.parametrize("box", lang.BOX.values())
+def test_fix_refuses_comment_not_from_bot(box):
     data = base64.b64encode(json.dumps([EDIT]).encode()).decode()
-    body = f"{bot.MARK}\n- [x] {bot.BOX}\n<!-- p3-fix:{data} -->"
+    body = f"{bot.MARK}\n- [x] {box}\n<!-- p3-fix:{data} -->"
     gh = GH({"/repos/o/r/collaborators/dev/permission": {"permission": "write"},
              "/repos/o/r/issues/comments/5": {"body": body, "user": {"type": "User"}, "issue_url": "x/1"}})
     with pytest.raises(SystemExit, match="không phải do bot"):
@@ -170,7 +174,8 @@ def test_comment_in_vietnamese_without_download_lines():
 
 def test_group_names_cover_label_tree():
     from project3.demo.predict import NAMES
-    assert bot.GROUP.keys() == NAMES.keys()
+    assert lang.GROUP["vi"].keys() == lang.GROUP["en"].keys() == NAMES.keys()
+    assert lang.LEAF_EN.keys() == catalog.LEAF.keys()
 
 
 def test_check_lines_drops_impossible_numbers():
@@ -201,3 +206,60 @@ def test_preprocess_reads_log():
         pytest.skip("không có run mẫu")
     x = preprocess(json.loads(p.read_text(encoding="utf-8") if p.exists() else gzip.decompress(q.read_bytes())))
     assert x["chunks"] and x["rule"]["leaf"] == "compile" and x["failed_steps"]
+
+
+# ---- ngôn ngữ của bình luận
+VIET = re.compile("[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]", re.I)
+
+
+def test_every_message_has_english_text():
+    """Mọi câu đi qua Msg / Skip / t trong code đều có bản dịch, cùng các chỗ điền giá trị."""
+    used = {m for _, m, _ in bot.CHEAT}
+    for mod in (bot, verify, agent):
+        for n in ast.walk(ast.parse(Path(mod.__file__).read_text(encoding="utf-8"))):
+            if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in ("Msg", "Skip", "t") and n.args:
+                if isinstance(n.args[0], ast.Constant):
+                    used.add(n.args[0].value)
+                else:  # chỉ được là biến chuyển tiếp, không phải f-string
+                    assert isinstance(n.args[0], ast.Name), ast.unparse(n)
+    assert used == lang.EN.keys()
+    fields = lambda s: {f for _, f, _, _ in string.Formatter().parse(s) if f is not None}
+    for vi, en in lang.EN.items():
+        assert fields(vi) == fields(en) and not VIET.search(en), vi
+
+
+def test_english_comment_has_no_vietnamese():
+    agent_says = {"root_cause": "The method is missing. It fails.", "suggested_fix": "Add it.", "needs_code_change": True,
+                  "fault": "test", "suspects": [{"path": "A.java", "line": 2, "reason": "calls it"}]}
+    team, r = {"language": "en"}, {"answer": agent_says, "seconds": 2, "turns": 3, "in_tok": 1000}
+    both = [EDIT, {**TEST_EDIT, "old_text": "assertTrue(x)"}]
+    why = bot.scope_check([{**EDIT, "path": "pom.xml"}, TEST_EDIT], {**agent_says, "fault": "code"}, [])[1]
+    who = ("dev", lang.Msg("tác giả pull request"))
+    plan = {"step": "Verify", "edits": [EDIT], "test_edits": [TEST_EDIT]}
+    for c in (bot.comment(result(), r, who, team, both, 1, "prompt", plan=plan),
+              bot.comment(result(failed_steps=""), r, who, team, [], 0, "", rejected=why),
+              bot.comment(result(), r, who, team, [EDIT], 0, "", skip=verify.Skip("repo riêng tư").msg),
+              bot.comment(result(mc={"answered": False}), {"error": lang.Msg("Không biết commit của lần chạy.")}, who, team, [], 0, "")):
+        assert not VIET.search(c), VIET.search(c)
+        assert "Compilation error" in c and "pull request author" in c and "Project failure → Fix the code" in c
+    assert len(why) == 4
+    run = {"seconds": 9, "key": ["ok"], "tail": []}
+    for a in ("pass", "fail", "infra", "env", "timeout"):
+        for c in ({"A": a}, {"B": a}, {"B": "pass", "C": a}, {}):
+            text = verify.render("Verify", {k: {**run, "status": v} for k, v in c.items()}, "u", "en")
+            assert text and not VIET.search(text)
+
+
+def test_language_setting(capsys):
+    assert [lang.lang_of(x) for x in ({}, {"language": "EN "}, {"language": "vi"})] == ["vi", "en", "vi"]
+    assert not capsys.readouterr().out
+    assert lang.lang_of({"language": "fr"}) == "vi" and "fr" in capsys.readouterr().out
+
+
+def test_fix_box_matches_comment_language():
+    r = {"answer": {"root_cause": "x.", "needs_code_change": True}}
+    for k, box in lang.BOX.items():
+        assert f"- [ ] {box} — " in bot.comment(result(), r, (None, ""), {"language": k}, [EDIT], 0, "")
+    wf = Path(__file__).parents[1] / ".github/workflows/fix.yml"  # chỉ có ở repo bot
+    if wf.exists():
+        assert all(f"- [x] {b}" in wf.read_text(encoding="utf-8") for b in lang.BOX.values())
