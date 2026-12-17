@@ -41,7 +41,4 @@ Chúng tôi cho Claude tìm nguyên nhân của 65 lỗi thật ở 65 repo, r�
 ## Phạm vi hỗ trợ hiện tại
 
 - Hỗ trợ các repo Java và Kotlin dùng Maven hoặc Gradle trên GitHub Actions.
-- Phân tích các lần chạy do pull request kích hoạt (bỏ qua lần chạy do push).
-- Phân loại theo 13 loại lỗi; test chập chờn và lỗi phá vỡ tương thích API chưa được tách thành loại riêng.
-- Khi nhiều job cùng lỗi, bot đọc log của tối đa 2 job và đưa ra một loại lỗi chung.
 - Nguyên nhân và bản sửa do AI đề xuất cần được lập trình viên xem lại trước khi áp dụng.

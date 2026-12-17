@@ -41,7 +41,4 @@ We ran Claude on 65 real failures from 65 repositories and compared its answers 
 ## Current scope
 
 - Supports Java and Kotlin repositories using Maven or Gradle on GitHub Actions.
-- Analyzes pull request runs (push-triggered runs are skipped).
-- Covers 13 failure types; flaky tests and breaking API changes are not separate categories yet.
-- When several jobs fail, the bot reads up to 2 failed job logs and assigns one overall failure type.
 - AI-generated root causes and fixes are intended to be reviewed before applying.
