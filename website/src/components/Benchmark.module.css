@@ -1,0 +1,10 @@
+.scroll { overflow-x: auto; margin-bottom: var(--ifm-leading); }
+.scroll .table { display: table; width: 100%; min-width: 44rem; margin: 0; font-variant-numeric: tabular-nums; }
+.table thead, .table tr, .table tbody tr:nth-child(2n) { background: none; border: 0; border-bottom: 1px solid var(--line); }
+.table th, .table td { border: 0; padding: 0.75rem 1rem 0.75rem 0; vertical-align: top; text-align: left; }
+.table td { white-space: nowrap; }
+.table tbody th { font-weight: 400; min-width: 11rem; }
+.table .measure { min-width: 8rem; }
+.bar { display: block; height: 8px; margin-top: 0.35rem; border-radius: 0 4px 4px 0; background: var(--line-strong); }
+.table .ours th, .table .ours td { font-weight: 600; }
+.ours .bar { background: var(--ifm-color-primary); }

@@ -56,7 +56,7 @@ Set only one of the two.
 
 ## Cost
 
-The bot calls Claude once for each failed build of a PR. The number of tokens depends on the size of the repository and the difficulty of the failure, and is shown at the end of the comment. In [this example](https://github.com/DucanhDaniel/SchoolManager/pull/1#issuecomment-7762214573), a small repository, Claude used about 27,000 tokens in 13 seconds.
+The bot calls Claude once for each failed build of a PR. The number of tokens depends on the size of the repository and the difficulty of the failure, and is shown at the end of the comment. In [this example](https://github.com/DucanhDaniel/SchoolManager/pull/1#issuecomment-7762214573), a small repository, Claude used about 27,000 tokens in 13 seconds. Across [65 real failures](../reference/accuracy.md#root-cause-with-claude), mostly in larger repositories, the average was 72,000 tokens, which costs about $0.16 at API prices.
 
 You can choose another model with [`claude-model`](../configuration/workflow.md#inputs).
 

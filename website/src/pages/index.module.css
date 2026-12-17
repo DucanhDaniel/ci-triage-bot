@@ -12,6 +12,9 @@
 .hero p { font-size: 1.1rem; color: var(--muted); max-width: 34rem; }
 .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.8rem; }
 .install { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 3.5rem; align-items: start; }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; list-style: none; margin: 1.5rem 0; padding: 0; }
+.stats li { color: var(--muted); }
+.stats strong { display: block; margin-bottom: 0.4rem; font-size: 2.2rem; line-height: 1.2; letter-spacing: -0.02em; color: var(--ifm-color-primary); }
 .lead { max-width: 44rem; }
 .shots { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2.5rem; align-items: start; }
 .scroll { overflow-x: auto; }
@@ -24,6 +27,7 @@
 .no { color: var(--muted); }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; }
 @media (max-width: 900px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
   .page .hero, .install, .two, .shots { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
   .page .hero { padding-top: 2.5rem; }
   .page section { padding-top: 3.5rem; }

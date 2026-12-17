@@ -56,7 +56,7 @@ Chỉ khai báo một trong hai.
 
 ## Chi phí
 
-Bot gọi Claude một lần cho mỗi lượt build lỗi của PR. Số token tùy độ lớn của repo và độ khó của lỗi, và được ghi ở cuối bình luận. Ở [ví dụ này](https://github.com/DucanhDaniel/SchoolManager/pull/1#issuecomment-7762214573), một repo nhỏ, Claude dùng khoảng 27.000 token trong 13 giây.
+Bot gọi Claude một lần cho mỗi lượt build lỗi của PR. Số token tùy độ lớn của repo và độ khó của lỗi, và được ghi ở cuối bình luận. Ở [ví dụ này](https://github.com/DucanhDaniel/SchoolManager/pull/1#issuecomment-7762214573), một repo nhỏ, Claude dùng khoảng 27.000 token trong 13 giây. Với [65 lỗi thật](../reference/accuracy.md#nguyên-nhân-khi-có-claude), phần lớn ở repo lớn hơn, trung bình là 72.000 token, tức khoảng 0,16 USD theo giá API.
 
 Có thể chọn mô hình khác bằng [`claude-model`](../configuration/workflow.md#tham-số).
 

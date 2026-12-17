@@ -15,6 +15,15 @@ const TEXT = {
     intro: 'CI Triage Bot reads the log of a failed run and comments with the type of failure, the log lines that show it and who should look at it. For Java and Kotlin projects that use Maven or Gradle on GitHub Actions.',
     install: 'Install',
     docs: 'Read the docs',
+    statsTitle: 'Measured on real failures',
+    stats: [
+      {value: '58 of 65', label: 'root causes found by Claude, starting from the log lines the bot picks'},
+      {value: '34%', label: 'fewer tokens than giving Claude the whole log, which finds 61 of 65'},
+      {value: '0.79', label: 'average macro-F1 for the failure type, on repositories the model has never seen'},
+      {value: '61,552', label: 'failed runs from 263 open-source repositories, used to train and test the model'},
+    ],
+    statsNote: 'On another 60 failures, from our own data, the bot got 46 right and the whole log got 55.',
+    statsLink: 'See how we measured this',
     fileTitle: 'Install it with one file',
     file: <>Add this file to your default branch and replace <code>Build</code> with the name of your workflow. You don't need a server, a secret or any change in Settings.</>,
     remove: 'To uninstall the bot, delete the file.',
@@ -46,6 +55,15 @@ const TEXT = {
     intro: 'CI Triage Bot đọc log của lần chạy lỗi rồi bình luận: lỗi thuộc loại nào, dòng log nào là căn cứ, ai nên xử lý. Dành cho dự án Java và Kotlin dùng Maven hoặc Gradle trên GitHub Actions.',
     install: 'Cài đặt',
     docs: 'Đọc tài liệu',
+    statsTitle: 'Đo trên lỗi thật',
+    stats: [
+      {value: '58/65', label: 'lỗi được Claude tìm đúng nguyên nhân, từ những dòng log bot chọn'},
+      {value: '34%', label: 'token ít hơn so với đưa Claude toàn bộ log, cách này đúng 61/65'},
+      {value: '0,79', label: 'macro-F1 trung bình khi phân loại lỗi, trên những repo mô hình chưa từng thấy'},
+      {value: '61.552', label: 'lần chạy lỗi của 263 repo mã nguồn mở, dùng để huấn luyện và kiểm tra mô hình'},
+    ],
+    statsNote: 'Trên 60 lỗi khác lấy từ dữ liệu của chúng tôi, bot đúng 46 lỗi, còn đưa toàn bộ log đúng 55.',
+    statsLink: 'Xem cách đo',
     fileTitle: 'Cài bằng một file',
     file: <>Thêm file này vào nhánh mặc định và đổi <code>Build</code> thành tên workflow của bạn. Không cần máy chủ, secret hay chỉnh Settings.</>,
     remove: 'Muốn gỡ bot, bạn chỉ cần xóa file.',
@@ -89,6 +107,14 @@ export default function Home() {
             </div>
           </div>
           <HomeDemo />
+        </section>
+
+        <section>
+          <h2>{t.statsTitle}</h2>
+          <ul className={styles.stats}>
+            {t.stats.map((s) => <li key={s.value}><strong>{s.value}</strong>{s.label}</li>)}
+          </ul>
+          <p>{t.statsNote} <Link to="/docs/reference/accuracy">{t.statsLink}</Link></p>
         </section>
 
         <section className={styles.install}>
