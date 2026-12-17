@@ -18,14 +18,6 @@ The data has 61,552 failed runs from 263 open-source repositories. It was split 
 
 Macro-F1 is the average score across failure types, with each type counting equally. The maximum is 1. The released bot uses the model from round 4.
 
-### What this number doesn't tell you
-
-**The reference labels come from rules.** The score measures how well the model agrees with a set of rules that look for known signs in the log. Logs with clear signs therefore make up most of the data.
-
-**Unfamiliar logs are much harder.** On 73 runs that the rules could not label and a person labeled instead, the model was right about **4 times out of 10**.
-
-So pay attention to the *not confident* verdict in the comment.
-
 ## Root cause, with Claude
 
 We ran Claude on 65 real failures from 65 repositories and compared its answers with the known cause, which in most cases is the fix the developers made. The bot gives Claude a few log lines picked by its model. We also tried three other ways of giving it the log.
@@ -53,7 +45,4 @@ So read the root cause as a starting point, and check it before you apply anythi
 ## What the bot can't do yet
 
 - It doesn't support languages other than Java and Kotlin, or build tools other than Maven and Gradle.
-- It doesn't recognize flaky tests or breaking API changes.
-- It doesn't analyze runs triggered by a push.
-- When several jobs fail, it gives one failure type for all of them and reads the logs of at most 2 jobs.
 - The root cause and the fix are written by AI. They can be wrong even when the fix passes its test.
