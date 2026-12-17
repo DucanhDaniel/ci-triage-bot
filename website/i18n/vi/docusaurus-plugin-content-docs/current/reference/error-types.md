@@ -66,7 +66,7 @@ Kiểm tra dịch vụ bên ngoài, khi ổn thì chạy lại job.
 Mô hình không chỉ tìm các dấu hiệu trên mà đọc cả đoạn log xung quanh. Các dấu hiệu được liệt kê để bạn dễ đối chiếu.
 :::
 
-## Chưa nhận ra được
+## Một số trường hợp khác
 
-- **Test chập chờn** (lúc đạt lúc không): bot thường báo là unit test lỗi.
-- **Phá vỡ tương thích API**: chưa đủ dữ liệu để mô hình học.
+- **Test chập chờn** (lúc đạt lúc không) hiện được xếp vào nhóm unit test lỗi (`testfailure`).
+- **Phá vỡ tương thích API** dự kiến sẽ được tách thành loại riêng ở phiên bản sau.

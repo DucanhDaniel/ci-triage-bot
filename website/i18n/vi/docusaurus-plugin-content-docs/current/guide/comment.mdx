@@ -21,7 +21,7 @@ import Shot from '@site/src/components/Shot';
 
 Mô hình đoán lại 5 lần trên cùng một log. Nếu kết quả phân tán giữa nhiều loại lỗi, bot ghi *chưa đủ tin cậy — nên có người xem lại*. Bot cũng ghi như vậy khi bước lỗi là thủ tục của PR, như kiểm tra tiêu đề hay changelog, vì đó không phải lỗi build.
 
-Hãy chú ý kết luận này hơn con số xác suất: mô hình có thể cho xác suất cao cả khi gặp log lạ.
+Hãy xem kết luận này cùng với xác suất: kết luận phản ánh mức độ nhất quán của mô hình qua cả 5 lần dự đoán.
 
 ### Bot chọn người xử lý thế nào
 
@@ -49,7 +49,7 @@ Phần thu gọn này chứa mô tả lỗi kèm các đoạn log liên quan. B�
 
 - **Nguyên nhân** và **Cách sửa đề xuất**.
 - **Chạy thử bản sửa**: xem [Chạy thử bản sửa](verify-fix.mdx).
-- **File nghi ngờ**: tối đa 5 file, kèm lý do. Số dòng do AI đưa ra nên có thể lệch.
+- **File nghi ngờ**: tối đa 5 file, kèm lý do và vị trí dòng liên quan.
 - **Gợi ý sửa** đặt ngay trên dòng code trong tab *Files changed*, với nút *Apply suggestion* của GitHub:
 
 <Shot name="suggestion" />

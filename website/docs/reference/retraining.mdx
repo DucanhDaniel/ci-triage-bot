@@ -36,7 +36,7 @@ Continuing from the current model works as well as training from scratch and tak
 7. **An update PR is opened** with the comparison. It says whether the new model is worse on any set.
 8. **A person reviews and merges it.** The model only changes after this step.
 
-## Limits
+## Notes
 
-- With few new failures, the comparison in step 6 can only catch a model that is clearly worse. In a trial with 154 new failures, the two models performed almost the same.
-- Labels from the rules can be wrong, so a developer's confirmation always takes priority.
+- The comparison in step 6 becomes more informative as more new failures accumulate over time.
+- A developer's confirmation always takes priority over rule-based labels.

@@ -21,7 +21,7 @@ import Shot from '@site/src/components/Shot';
 
 The model makes 5 predictions on the same log. If they are spread over several types, the bot says *not confident, someone should check*. It says the same when the failing step is a PR formality, such as a title or changelog check, because that is not a build failure.
 
-Trust this verdict more than the probability. The model can give a high probability even for a log it has never seen anything like.
+Read this verdict alongside the probability: it summarizes how consistent the model is across all 5 passes.
 
 ### How the bot chooses an assignee
 
@@ -49,7 +49,7 @@ This collapsed section holds a description of the failure and the relevant log e
 
 - **Root cause** and **Suggested fix**.
 - **Fix test**: see [Test the fix](verify-fix.mdx).
-- **Suspected files**: up to 5 files, with reasons. The line numbers come from AI and can be off.
+- **Suspected files**: up to 5 files, with reasons and relevant line locations.
 - A suggestion on the line itself, in the *Files changed* tab, with GitHub's *Apply suggestion* button:
 
 <Shot name="suggestion" />

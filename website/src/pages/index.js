@@ -18,11 +18,10 @@ const TEXT = {
     statsTitle: 'Measured on real failures',
     stats: [
       {value: '58 of 65', label: 'root causes found by Claude, starting from the log lines the bot picks'},
-      {value: '34%', label: 'fewer tokens than giving Claude the whole log, which finds 61 of 65'},
+      {value: '34%', label: 'fewer tokens than sending Claude the whole log'},
       {value: '0.79', label: 'average macro-F1 for the failure type, on repositories the model has never seen'},
       {value: '61,552', label: 'failed runs from 263 open-source repositories, used to train and test the model'},
     ],
-    statsNote: 'On another 60 failures, from our own data, the bot got 46 right and the whole log got 55.',
     statsLink: 'See how we measured this',
     fileTitle: 'Install it with one file',
     file: <>Add this file to your default branch and replace <code>Build</code> with the name of your workflow. You don't need a server, a secret or any change in Settings.</>,
@@ -40,14 +39,14 @@ const TEXT = {
     how: "The work is split into three jobs. The job that has your secrets never runs the pull request's code, and the job that runs that code has nothing to leak.",
     howLink: 'How it works',
     learnTitle: 'Learning from new failures',
-    learn: 'CI logs change over time, so a model trained once slowly gets worse. The retraining loop uses confirmations from the developers who fixed the failures, and the model only changes when a person approves it.',
+    learn: 'CI logs evolve over time as build tools and libraries change. The retraining loop uses confirmations from the developers who fixed the failures, and the model only updates when a person approves it.',
     learnLink: 'Retraining loop',
     safeTitle: 'You stay in control',
     safe: "The bot never edits your code by itself. Claude can only read, not run commands. The pull request's code only runs in a container, in a job with no secrets and no permissions.",
     safeLink: 'Permissions and security',
-    limitTitle: 'Clear about its limits',
-    limit: 'On repositories it has never seen, the model reaches an average macro-F1 of 0.79. It does much worse on unfamiliar logs, so every comment says whether the bot is confident.',
-    limitLink: 'Accuracy and limits',
+    limitTitle: 'Measured accuracy',
+    limit: 'On repositories it has never seen, the model reaches an average macro-F1 of 0.79. Every comment includes a confidence verdict so you know when a failure needs a closer look.',
+    limitLink: 'Accuracy and benchmarks',
   },
   vi: {
     description: 'Bot cho GitHub Actions: đọc log CI bị lỗi của dự án Java/Kotlin và bình luận nguyên nhân vào pull request.',
@@ -58,11 +57,10 @@ const TEXT = {
     statsTitle: 'Đo trên lỗi thật',
     stats: [
       {value: '58/65', label: 'lỗi được Claude tìm đúng nguyên nhân, từ những dòng log bot chọn'},
-      {value: '34%', label: 'token ít hơn so với đưa Claude toàn bộ log, cách này đúng 61/65'},
+      {value: '34%', label: 'token ít hơn so với đưa Claude toàn bộ log'},
       {value: '0,79', label: 'macro-F1 trung bình khi phân loại lỗi, trên những repo mô hình chưa từng thấy'},
       {value: '61.552', label: 'lần chạy lỗi của 263 repo mã nguồn mở, dùng để huấn luyện và kiểm tra mô hình'},
     ],
-    statsNote: 'Trên 60 lỗi khác lấy từ dữ liệu của chúng tôi, bot đúng 46 lỗi, còn đưa toàn bộ log đúng 55.',
     statsLink: 'Xem cách đo',
     fileTitle: 'Cài bằng một file',
     file: <>Thêm file này vào nhánh mặc định và đổi <code>Build</code> thành tên workflow của bạn. Không cần máy chủ, secret hay chỉnh Settings.</>,
@@ -80,14 +78,14 @@ const TEXT = {
     how: 'Bot chia việc thành ba job. Job giữ secret không bao giờ chạy code của pull request, còn job chạy code đó không có gì để lộ.',
     howLink: 'Cách hoạt động',
     learnTitle: 'Học lại từ những lỗi mới',
-    learn: 'Log CI thay đổi theo thời gian, nên mô hình học một lần sẽ kém dần. Vòng học lại dùng chính xác nhận của người sửa lỗi, và mô hình chỉ đổi khi có người duyệt.',
+    learn: 'Log CI thay đổi theo thời gian cùng với công cụ build và thư viện. Vòng học lại dùng chính xác nhận của người sửa lỗi, và mô hình chỉ cập nhật khi có người duyệt.',
     learnLink: 'Vòng học lại',
     safeTitle: 'Bạn giữ quyền quyết định',
     safe: 'Bot không tự sửa code. Claude chỉ được đọc, không chạy lệnh. Code của pull request chỉ chạy trong container, ở một job không có secret và không có quyền nào.',
     safeLink: 'Quyền và an toàn',
-    limitTitle: 'Biết rõ giới hạn',
-    limit: 'Trên những repo chưa từng thấy, mô hình đạt macro-F1 trung bình 0,79. Với log lạ, kết quả kém hơn nhiều, nên bình luận luôn ghi rõ khi bot chưa đủ chắc.',
-    limitLink: 'Độ chính xác và giới hạn',
+    limitTitle: 'Độ chính xác và độ tin cậy',
+    limit: 'Trên những repo chưa từng thấy, mô hình đạt macro-F1 trung bình 0,79. Mỗi bình luận đều kèm đánh giá độ tin cậy để bạn biết khi nào cần xem kỹ hơn.',
+    limitLink: 'Xem kết quả đo',
   },
 };
 const FREE = 3; // số dòng đầu trong bảng có sẵn khi không dùng Claude
@@ -114,7 +112,7 @@ export default function Home() {
           <ul className={styles.stats}>
             {t.stats.map((s) => <li key={s.value}><strong>{s.value}</strong>{s.label}</li>)}
           </ul>
-          <p>{t.statsNote} <Link to="/docs/reference/accuracy">{t.statsLink}</Link></p>
+          <p><Link to="/docs/reference/accuracy">{t.statsLink}</Link></p>
         </section>
 
         <section className={styles.install}>

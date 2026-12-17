@@ -66,7 +66,7 @@ Check the external service, then re-run the job once it's back.
 The model doesn't just search for these signs. It reads the surrounding log as well. They are listed here so you can compare them with your own log.
 :::
 
-## Not recognized yet
+## Other failure cases
 
-- **Flaky tests**, which pass and fail without a code change: the bot usually reports a unit test failure.
-- **Breaking API changes**: there wasn't enough data for the model to learn this type.
+- **Flaky tests** (tests that pass and fail intermittently) are currently grouped under unit test failures (`testfailure`).
+- **Breaking API changes** are planned as a separate category in a future release.

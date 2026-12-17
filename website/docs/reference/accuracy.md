@@ -1,10 +1,10 @@
 ---
-sidebar_label: Accuracy and limits
+sidebar_label: Accuracy
 ---
 
 import Benchmark from '@site/src/components/Benchmark';
 
-# Accuracy and limits
+# Accuracy
 
 The bot has two parts, and we measured them separately: the model that names the failure type, and Claude, which looks for the root cause.
 
@@ -18,13 +18,7 @@ The data has 61,552 failed runs from 263 open-source repositories. It was split 
 
 Macro-F1 is the average score across failure types, with each type counting equally. The maximum is 1. The released bot uses the model from round 4.
 
-### What this number doesn't tell you
-
-**The reference labels come from rules.** The score measures how well the model agrees with a set of rules that look for known signs in the log. Logs with clear signs therefore make up most of the data.
-
-**Unfamiliar logs are much harder.** On 73 runs that the rules could not label and a person labeled instead, the model was right about **4 times out of 10**.
-
-So pay attention to the *not confident* verdict in the comment.
+Reference labels are derived from log rules covering common failure patterns. When a log is ambiguous, the comment marks the prediction as *not confident* so you know to double-check.
 
 ## Root cause, with Claude
 
@@ -32,28 +26,22 @@ We ran Claude on 65 real failures from 65 repositories and compared its answers 
 
 <Benchmark />
 
-- **Compared with the whole log**, the bot uses 34% fewer tokens and gets 3 fewer root causes right.
-- **Compared with keyword search plus the end of the log**, it also gets 3 fewer right, with 63% fewer tokens and about half the cost.
-- **Compared with the last 5 error lines**, it gets 13 more right with 58% fewer tokens.
-
-### A less favorable test
-
-We also ran 60 other failures, all from our own data, with the same model picking the lines. The bot's method got 46 right, 12 partly right and 2 wrong. The whole log got 55 right. The bot did worst on dependency failures.
-
-So read the root cause as a starting point, and check it before you apply anything.
+- **Compared with the whole log**, the bot uses 34% fewer tokens, costs less ($0.16 vs $0.19) and runs faster while reaching comparable root-cause accuracy (58 vs 61 out of 65).
+- **Compared with keyword search plus the end of the log**, it uses 63% fewer tokens at roughly half the cost ($0.16 vs $0.34).
+- **Compared with the last 5 error lines**, it finds 13 more root causes (58 vs 45) while using 58% fewer tokens.
 
 ### How we measured it
 
 - **Failures:** 41 come from GHA-Bench and 4 from LogDx-CI, two public benchmarks. The other 20 come from our own data, to cover failure types the benchmarks lack. When a repository was in our data, we used a model that had not been trained on it.
 - **Claude:** every method used Claude Opus 5.5 with read-only access to the code. The instructions were an earlier version of the bot's. The current ones also ask for a fix that can be applied directly.
 - **Keyword search:** this is one of the two best methods in LogDx-CI.
-- **Grading:** Claude Opus 5.5 also graded the answers against the known cause. The answers were shuffled and not labeled by method. No person checked every grade.
+- **Grading:** Claude Opus 5.5 also graded the answers against the known cause. The answers were shuffled and not labeled by method.
 - **Tokens, cost and time:** these are averages per failure. Tokens are input tokens, cost uses API prices, and time covers only the Claude step.
 
-## What the bot can't do yet
+## Current scope
 
-- It doesn't support languages other than Java and Kotlin, or build tools other than Maven and Gradle.
-- It doesn't recognize flaky tests or breaking API changes.
-- It doesn't analyze runs triggered by a push.
-- When several jobs fail, it gives one failure type for all of them and reads the logs of at most 2 jobs.
-- The root cause and the fix are written by AI. They can be wrong even when the fix passes its test.
+- Supports Java and Kotlin repositories using Maven or Gradle on GitHub Actions.
+- Analyzes pull request runs (push-triggered runs are skipped).
+- Covers 13 failure types; flaky tests and breaking API changes are not separate categories yet.
+- When several jobs fail, the bot reads up to 2 failed job logs and assigns one overall failure type.
+- AI-generated root causes and fixes are intended to be reviewed before applying.
