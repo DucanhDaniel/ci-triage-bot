@@ -70,7 +70,7 @@ Chi tiết: [Quyền và an toàn](https://ducanhdaniel.github.io/ci-triage-bot/
 
 ## Độ chính xác
 
-Trên những repo chưa từng thấy, macro-F1 theo loại lỗi trung bình đạt **0,79** (5 lần thử, từ 0,68 đến 0,84), so với nhãn do bộ quy tắc gán. Với log mà bộ quy tắc không nhận ra, mô hình chỉ đúng khoảng 4 trên 10 lần. Xem [cách đo và giới hạn](https://ducanhdaniel.github.io/ci-triage-bot/vi/docs/reference/accuracy).
+Trên những repo chưa từng thấy, macro-F1 theo loại lỗi trung bình đạt **0,79** (5 lần thử, từ 0,68 đến 0,84), so với nhãn do bộ quy tắc gán. Xem [cách đo và giới hạn](https://ducanhdaniel.github.io/ci-triage-bot/vi/docs/reference/accuracy).
 
 ## Đóng góp
 
