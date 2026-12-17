@@ -20,19 +20,9 @@ Macro-F1 is the average score across failure types, with each type counting equa
 
 ## Root cause, with Claude
 
-We ran Claude on 65 real failures from 65 repositories and compared its answers with the known cause, which in most cases is the fix the developers made. The bot gives Claude a few log lines picked by its model. We also tried three other ways of giving it the log.
+We ran Claude on 65 real failures from 65 repositories and compared its answers with the known cause, which in most cases is the fix the developers made. The bot gives Claude a few log lines picked by its model. 
+**Compared with the whole log**, the bot uses 34% fewer tokens and gets 3 fewer root causes right.
 
-<Benchmark />
-
-- **Compared with the whole log**, the bot uses 34% fewer tokens and gets 3 fewer root causes right.
-- **Compared with keyword search plus the end of the log**, it also gets 3 fewer right, with 63% fewer tokens and about half the cost.
-- **Compared with the last 5 error lines**, it gets 13 more right with 58% fewer tokens.
-
-### A less favorable test
-
-We also ran 60 other failures, all from our own data, with the same model picking the lines. The bot's method got 46 right, 12 partly right and 2 wrong. The whole log got 55 right. The bot did worst on dependency failures.
-
-So read the root cause as a starting point, and check it before you apply anything.
 
 ### How we measured it
 
