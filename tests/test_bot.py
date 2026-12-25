@@ -208,6 +208,55 @@ def test_preprocess_reads_log():
     assert x["chunks"] and x["rule"]["leaf"] == "compile" and x["failed_steps"]
 
 
+# ---- đoạn log đưa cho agent (24/12/2026): khối lỗi dài, cuối bước fail, cuối log khi mô hình không chắc
+def _raw(n_err: int) -> str:
+    lines = [f"step line {i}" for i in range(30)] + ["[INFO] BUILD FAILURE", "[INFO] ----------"]
+    lines += ["[ERROR] Failed to execute goal spotless: format violations:"] + [f"[ERROR]   -import a.B{i};" for i in range(n_err)]
+    lines += ["post 1", "post 2", "##[error]Process completed with exit code 1."] + [f"cleanup {i}" for i in range(60)]
+    return "\n".join(lines)
+
+
+def _block(raw: str) -> dict:
+    """Như cause_blocks: dòng được chọn ±2 dòng, đoạn mô hình đọc đã bỏ dòng kẻ ----."""
+    sp = [x for x in raw.splitlines() if not x.startswith("[INFO] ---")]
+    i = sp.index("[ERROR] Failed to execute goal spotless: format violations:")
+    return {"job": "build", "lines": [(sp[j], j == i) for j in range(i - 2, i + 3)]}
+
+
+def test_enrich_takes_whole_error_block_and_step_end():
+    from project3.demo.predict import BLOCK_MAX, enrich_blocks
+    raw = _raw(60)
+    b = enrich_blocks([_block(raw)], [("build", raw)], p_leaf=0.9)
+    assert len(b) == 2 and b[1]["title"] == "end of failed step"
+    first = [t for t, _ in b[0]["lines"]]
+    assert len(first) == BLOCK_MAX and "[ERROR]   -import a.B30;" in first  # kéo dài khối, dừng ở 40 dòng
+    assert all(t in first for t, _ in _block(raw)["lines"])                  # vẫn chứa trọn khối cũ
+    assert b[1]["lines"][-1] == ("##[error]Process completed with exit code 1.", True)
+    assert not any(x.get("title") == "end of log" for x in b)                # mô hình chắc -> không thêm cuối log
+
+
+def test_enrich_adds_log_tail_when_unsure_and_keeps_unmatched_blocks():
+    from project3.demo.predict import TAIL_LINES, enrich_blocks
+    raw = _raw(3)
+    odd = {"job": "build", "lines": [("not in the log", True)]}
+    b = enrich_blocks([odd, _block(raw)], [("build", raw)], p_leaf=0.3)
+    assert b[0] == odd                                                       # không khớp log gốc -> giữ nguyên
+    tail = [x for x in b if x.get("title") == "end of log"]
+    assert len(tail) == 1 and len(tail[0]["lines"]) == TAIL_LINES and tail[0]["lines"][-1][0] == "cleanup 59"
+
+
+def test_enrich_repeated_lines_use_distinct_places():
+    from project3.demo.predict import enrich_blocks
+    raw = "\n".join(["a", "x FAILED", "java.util.NoSuchElementException at Ctx.java:191", "b",
+                     "c", "y FAILED", "java.util.NoSuchElementException at Ctx.java:191", "d"])
+    line = "java.util.NoSuchElementException at Ctx.java:191"
+    b1 = {"job": "j", "lines": [("x FAILED", False), (line, True)]}
+    b2 = {"job": "j", "lines": [("y FAILED", False), (line, True)]}
+    out = enrich_blocks([b1, b2], [("j", raw)], p_leaf=None)
+    got = [t for x in out for t, _ in x["lines"]]
+    assert "x FAILED" in got and "y FAILED" in got
+
+
 # ---- ngôn ngữ của bình luận
 VIET = re.compile("[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]", re.I)
 

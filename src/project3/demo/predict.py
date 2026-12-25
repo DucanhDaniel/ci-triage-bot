@@ -216,6 +216,9 @@ class Predictor:
         out["fold"], out["seen_repo"] = fold, rec["repo"] in self.repo_fold
         out.update(self.infer(x, fold, mc))
         jobs = [j for j in failed_jobs(rec) if j.get("log")]
+        if out.get("cause_blocks"):  # 24/12: bổ sung khối lỗi dài / cuối bước fail / cuối log từ log gốc
+            out["cause_blocks"] = enrich_blocks(out["cause_blocks"], [(j["name"], j["log"]) for j in jobs
+                                                                     if j.get("picked", True)], out["pred"].get("p_leaf"))
         if per_job and len(jobs) > 1:
             out["per_job"] = []
             for j in sorted(jobs, key=lambda j: j["id"]):
@@ -295,6 +298,14 @@ class Predictor:
 
 
 CAUSE_TOP, CTX_LINES = 5, 5  # như cách 4 của thí nghiệm agent (scripts/analysis/rca_agent.py, 16/11/2026; tự đặt)
+# 24/12/2026 (người dùng duyệt các giá trị tự đặt): thí nghiệm agent hụt 3 lỗi vì đoạn chọn cắt cụt khối lỗi dài, hoặc bỏ
+# sót dòng lỗi ở cuối bước fail (403 khi tải artifact, exit 127), nên bổ sung từ log gốc của job:
+BLOCK_MAX = 40    # 1. khối lỗi dài (các dòng liền nhau cùng thẻ như [ERROR], hoặc dòng thụt lề) lấy trọn, tối đa 40 dòng
+STEP_TAIL = 10    # 2. luôn kèm 10 dòng trước mỗi dòng ##[error] / exit code ...
+N_ANCHORS = 3     #    ... lấy tối đa 3 dòng như vậy ở cuối log
+LOW_P, TAIL_LINES = 0.5, 50  # 3. mô hình không chắc (xác suất lá < 0,5) thì gửi thêm 50 dòng cuối log
+ANCHOR = re.compile(r"^##\[error\]|\bexit (?:code|status):? \d+", re.I)
+TAG = re.compile(r"^\[[A-Za-z]+\]")
 
 
 def cause_blocks(sp: list, picks: list, jobs: list) -> list:
@@ -317,6 +328,92 @@ def cause_blocks(sp: list, picks: list, jobs: list) -> list:
             continue
         seen.append(set(raw))
         out.append({"job": jobs[c], "lines": [(sp[c][j], j in marks) for j in range(lo, hi)]})
+    return out
+
+
+def _same(a: str, b: str) -> bool:
+    """Dòng của đoạn mô hình chọn khớp dòng log gốc (dòng đầu đoạn có thể bị cắt mất phần đầu khi chia cửa sổ)."""
+    a, b = a.strip(), b.strip()
+    return a == b or (len(a) >= 20 and a in b)
+
+
+GAP = 3  # đoạn mô hình đọc bỏ bớt dòng của log gốc (vd dòng kẻ ----): giữa 2 dòng liền nhau cho phép thừa ≤ 3 dòng
+
+
+def _align(raw: list, lines: list, used: set) -> list | None:
+    """Vị trí trong log gốc của TỪNG dòng của khối, theo đúng thứ tự, chỉ khi mọi dòng đều khớp (không khớp được -> giữ
+    nguyên khối). Nhiều chỗ khớp thì ưu tiên chỗ chưa gửi (dòng lặp lại như 'NoSuchElementException at ...'), rồi chỗ
+    sau cùng."""
+    k = next((i for i, (_, m) in enumerate(lines) if m), None)
+    if k is None or not lines[k][0].strip():
+        return None
+    best = None
+    for h in (i for i, x in enumerate(raw) if _same(lines[k][0], x)):
+        pos = {k: h}
+        for step, rng in ((1, range(k + 1, len(lines))), (-1, range(k - 1, -1, -1))):
+            r = h
+            for j in rng:
+                r = next((r + step * d for d in range(1, GAP + 2) if 0 <= r + step * d < len(raw)
+                          and _same(lines[j][0], raw[r + step * d])), None)
+                if r is None:
+                    break
+                pos[j] = r
+            if r is None:
+                break
+        if len(pos) == len(lines) and (best is None or (h not in used, h) > best[0]):
+            best = ((h not in used, h), [pos[j] for j in range(len(lines))])
+    return None if best is None else best[1]
+
+
+def _cont(line: str, tag: str | None) -> bool:
+    """`line` còn thuộc khối lỗi: cùng thẻ mở đầu (vd [ERROR]); khối không có thẻ thì dòng thụt lề hoặc 'Caused by'."""
+    if not line.strip():
+        return False
+    if tag:
+        return line.startswith(tag)
+    return line[:1].isspace() or line.startswith("Caused by")
+
+
+def enrich_blocks(blocks: list, logs: list, p_leaf: float | None) -> list:
+    """Bổ sung cho cause_blocks từ log gốc (24/12/2026). logs: [(tên job, log gốc)] của các job fail.
+    1. khối nào tìm được trong log gốc thì kéo dài hết khối lỗi (tối đa BLOCK_MAX dòng);
+    2. thêm khối 'end of failed step': STEP_TAIL dòng trước mỗi dòng ##[error] / exit code (N_ANCHORS dòng cuối);
+    3. p_leaf < LOW_P: thêm khối 'end of log' (TAIL_LINES dòng cuối).
+    Khối mà mọi dòng đã có trong khối trước thì bỏ. Khối mới có khoá "title" (agent_input dùng làm tiêu đề)."""
+    from project3.pipeline.run_dataset import clean
+    raws = {}
+    for name, log in logs:
+        if log:
+            tail = log.encode("utf-8")[-FULL_TAIL_BYTES:].decode("utf-8", errors="ignore")
+            raws.setdefault(name, [clean(x) for x in tail.lstrip("\ufeff").splitlines()])
+    out, cover = [], {}  # cover[job]: tập chỉ số dòng log gốc đã gửi
+
+    def add(job, lo, hi, marks, title=None):
+        idx = set(range(lo, hi))
+        if idx <= cover.setdefault(job, set()):
+            return
+        cover[job] |= idx
+        b = {"job": job, "lines": [(raws[job][i], i in marks) for i in range(lo, hi)]}
+        out.append({**b, "title": title} if title else b)
+
+    for b in blocks:
+        raw = raws.get(b["job"])
+        al = _align(raw, b["lines"], cover.get(b["job"], set())) if raw else None
+        if not al:
+            out.append(b)  # không khớp được với log gốc: giữ nguyên
+            continue
+        pos = [p for p, (_, m) in zip(al, b["lines"]) if m]
+        last, lo, old_hi = max(pos), al[0], al[-1] + 1  # khối mới luôn chứa trọn khối cũ
+        tag = (TAG.match(raw[last]) or [None])[0]
+        end = last + 1
+        while end < len(raw) and _cont(raw[end], tag) and end - lo < BLOCK_MAX:
+            end += 1
+        add(b["job"], lo, max(old_hi, min(len(raw), end + CTX_LINES, lo + BLOCK_MAX)), set(pos))
+    for job, raw in raws.items():
+        for i in [i for i, x in enumerate(raw) if ANCHOR.search(x)][-N_ANCHORS:]:
+            add(job, max(0, i - STEP_TAIL), i + 1, {i}, "end of failed step")
+        if p_leaf is not None and p_leaf < LOW_P:
+            add(job, max(0, len(raw) - TAIL_LINES), len(raw), set(), "end of log")
     return out
 
 
@@ -343,7 +440,7 @@ def agent_input(o: dict) -> str:
     if not o.get("cause_blocks"):
         return ""
     p = o["pred"]
-    blocks = "\n\n".join(f"===== candidate {k} (job {b['job']}) =====\n" + "\n".join(
+    blocks = "\n\n".join(f"===== {b.get('title') or f'candidate {k}'} (job {b['job']}) =====\n" + "\n".join(
         (">> " if m else "   ") + t for t, m in b["lines"]) for k, b in enumerate(o["cause_blocks"], 1))
     return AGENT_PROMPT.format(event=o.get("event") or "unknown", repo=o.get("repo"), sha=o.get("head_sha") or "?", jobs=", ".join(o["failed_jobs"]),
                                steps=o["failed_steps"] or "unknown", leaf=p["leaf"],
